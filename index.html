@@ -52,8 +52,195 @@
     .title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.05em; }
     .dot { width: 11px; height: 11px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 14px var(--gold); }
     .subtitle { margin-top: 5px; font-size: 13px; color: var(--muted); display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .badge { padding: 2px 9px; border-radius:
-",h:"25. Radschab",f:"06:14",s:"08:18",dh:"12:15",a:"13:50",m:"16:08",i:"18:03"},
+    .badge { padding: 2px 9px; border-radius: 999px; background: var(--gold-soft); border: 1px solid var(--border); color: var(--gold); font-size: 11px; font-weight: 700; }
+    .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn.active { background: var(--gold); color: #120f09; border-color: var(--gold); }
+    .controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .segmented { display: inline-flex; background: #0d0c0a; padding: 4px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.07); gap: 4px; }
+    .segmented .btn { border: none; padding: 7px 12px; border-radius: 10px; }
+    .stepper { display: inline-flex; gap: 6px; }
+    .hero {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(226, 178, 66, 0.14), rgba(28, 25, 20, 0.92));
+    }
+    .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .phase { font-size: 13px; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; color: var(--gold); }
+    .next { margin-top: 6px; font-size: 15px; color: var(--muted); }
+    .clock-box { text-align: right; }
+    .countdown { font-size: clamp(34px, 9vw, 52px); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .hm { margin-top: 4px; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .progress-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b68823, var(--gold)); }
+    .row-6 { display: flex; gap: 4px; width: 100%; }
+    .tile { flex: 1 1 0; background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 2px; text-align: center; overflow: hidden; }
+    .tile.active { border-color: var(--gold); background: rgba(226, 178, 66, 0.16); }
+    .tile-name { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile-time { margin-top: 4px; font-size: 13.5px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .list-stack { display: none; flex-direction: column; gap: 8px; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); font-size: 15px; }
+    .list-item.active { border-color: var(--gold); background: rgba(226, 178, 66, 0.16); }
+    .footer-note {
+      text-align: center;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+    .footer-line-2 { margin-top: 10px; }
+    .footer-note strong { color: var(--gold); font-weight: 700; }
+    .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6px; background: rgba(0,0,0,0.88); z-index: 100; }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 100%;
+      max-height: 92dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 6px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding: 0 4px; }
+    .modal-title { font-weight: 800; font-size: 14px; }
+    .modal-sub { font-size: 11px; color: var(--muted); }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 7px 1px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      white-space: nowrap;
+      overflow: hidden;
+      letter-spacing: -0.03em;
+    }
+    th { position: sticky; top: 0; background: var(--surface); color: var(--gold); font-size: 10px; font-weight: 800; }
+    tr.row-btn { cursor: pointer; }
+    tr.row-btn.selected td { color: var(--gold); font-weight: 800; background: rgba(226, 178, 66, 0.16); }
+    #errBox {
+      display: none;
+      font-size: 12px;
+      color: #ffb4b4;
+      background: rgba(180, 30, 30, 0.22);
+      border: 1px solid rgba(255, 100, 100, 0.45);
+      border-radius: 12px;
+      padding: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="panel">
+      <div id="errBox"></div>
+      <header class="header">
+        <div>
+          <div class="title"><span class="dot"></span>AL-'IRSCHÂD HH</div>
+          <div class="subtitle">
+            <span id="dateText">So, 20. Dez 2026</span>
+            <span class="badge" id="hijriBadge">11. Scha'bân</span>
+          </div>
+        </div>
+        <button class="btn" id="btnMonth" type="button">Monat</button>
+      </header>
+      <div class="controls">
+        <div class="segmented">
+          <button class="btn active" id="btnCompact" type="button">Kompakt</button>
+          <button class="btn" id="btnList" type="button">Liste</button>
+        </div>
+        <div class="stepper">
+          <button class="btn" id="btnPrev" type="button">&lt;</button>
+          <button class="btn" id="btnToday" type="button">Heute</button>
+          <button class="btn" id="btnNext" type="button">&gt;</button>
+        </div>
+      </div>
+      <section class="hero">
+        <div class="hero-top">
+          <div>
+            <div class="phase" id="phaseText">SCHURÛQ</div>
+            <div class="next" id="nextText">Bis Dhuhr (12:22)</div>
+          </div>
+          <div class="clock-box">
+            <div class="countdown" id="countdownText">00:00:00</div>
+            <div class="hm" id="hmText">0 Std. 0 Min.</div>
+          </div>
+        </div>
+        <div>
+          <div class="progress-labels">
+            <span id="startTimeText">08:32</span>
+            <span id="endTimeText">12:22</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </section>
+      <section class="row-6" id="compactGrid"></section>
+      <section class="list-stack" id="listStack"></section>
+      <footer class="footer-note">
+        <div>Wenn dir diese Ansicht hilft, freue ich mich über ein Du'a.</div>
+        <div class="footer-line-2">Möge Allâh euch im Gebet festigen und es von euch annehmen – <strong>Muhammed Uka</strong> 🌹</div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal" id="monthModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title">Dezember 2026 – Monatsübersicht</div>
+          <div class="modal-sub">Al-'Irschâd HH · Tippe auf einen Tag</div>
+        </div>
+        <button class="btn" id="btnCloseMonth" type="button">Schließen</button>
+      </div>
+      <table>
+        <colgroup>
+          <col style="width:10%" />
+          <col style="width:15%" />
+          <col style="width:15%" />
+          <col style="width:15%" />
+          <col style="width:15%" />
+          <col style="width:15%" />
+          <col style="width:15%" />
+        </colgroup>
+        <thead>
+          <tr><th>Tag</th><th>Fadjr</th><th>Schur.</th><th>Dhuhr</th><th>Asr</th><th>Magh.</th><th>Ischâ'</th></tr>
+        </thead>
+        <tbody id="monthTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      function showErr(msg) {
+        var b = document.getElementById("errBox");
+        if (b) { b.style.display = "block"; b.textContent = "Fehler: " + msg; }
+      }
+      window.onerror = function (m) { showErr(m); };
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.getRegistrations().then(function (regs) {
+          for (var i = 0; i < regs.length; i++) regs[i].unregister();
+        });
+      }
+
+      var SCHEDULE = [
+        {d:1,wd:"Di",h:"21. Radschab",f:"06:09",s:"08:12",dh:"12:14",a:"13:52",m:"16:10",i:"18:05"},
+        {d:2,wd:"Mi",h:"22. Radschab",f:"06:11",s:"08:13",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
+        {d:3,wd:"Do",h:"23. Radschab",f:"06:12",s:"08:15",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
+        {d:4,wd:"Fr",h:"24. Radschab",f:"06:13",s:"08:16",dh:"12:15",a:"13:50",m:"16:08",i:"18:04"},
+        {d:5,wd:"Sa",h:"25. Radschab",f:"06:14",s:"08:18",dh:"12:15",a:"13:50",m:"16:08",i:"18:03"},
         {d:6,wd:"So",h:"26. Radschab",f:"06:15",s:"08:19",dh:"12:16",a:"13:50",m:"16:07",i:"18:03"},
         {d:7,wd:"Mo",h:"27. Radschab",f:"06:16",s:"08:20",dh:"12:16",a:"13:50",m:"16:07",i:"18:03"},
         {d:8,wd:"Di",h:"28. Radschab",f:"06:17",s:"08:21",dh:"12:16",a:"13:49",m:"16:06",i:"18:03"},
@@ -212,11 +399,4 @@
       document.getElementById("btnToday").addEventListener("click", function () { selectedIndex = todayIdx(); updateUI(); });
       document.getElementById("btnMonth").addEventListener("click", function () { renderMonthModal(); document.getElementById("monthModal").classList.add("open"); });
       document.getElementById("btnCloseMonth").addEventListener("click", function () { document.getElementById("monthModal").classList.remove("open"); });
-      document.getElementById("monthModal").addEventListener("click", function (e) { if (e.target.id === "monthModal") this.classList.remove("open"); });
-
-      updateUI();
-      setInterval(updateUI, 1000);
-    })();
-  </script>
-</body>
-</html>
+      document.getElementById("monthModal").addEventListener("click", function (e) { if (e.target.id === "monthModal") this.classList.remove("open
