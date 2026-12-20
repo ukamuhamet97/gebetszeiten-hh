@@ -15,25 +15,30 @@
     margin: 0 !important;
     padding: 0 !important;
     min-height: 100dvh !important;
-    background: radial-gradient(circle at 50% 25%, rgba(212, 168, 67, 0.16), #0b0b0d 65%) !important;
+    height: 100dvh !important;
+    background: radial-gradient(circle at 50% 18%, rgba(212, 168, 67, 0.2), #0b0b0d 72%) !important;
     overflow-x: hidden !important;
   }
 
   body {
     display: flex !important;
     flex-direction: column !important;
-    justify-content: center !important;
-    align-items: center !important;
-    padding: 16px !important;
+    padding: 14px !important;
     box-sizing: border-box !important;
   }
 
-  body > *, .prayer-shell, main, .app, .container {
+  body > *, main, .app, .container, .prayer-shell, [class*="card"], [class*="wrap"] {
     width: 100% !important;
-    max-width: 680px !important;
-    margin: 0 auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
   }
 </style>
+ 
 
   
   <script>
