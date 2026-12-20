@@ -40,13 +40,16 @@
     .list-stack { display:none; flex-direction:column; gap:9px; }
     .list-item { display:flex; justify-content:space-between; align-items:center; padding:15px 18px; border-radius:16px; background:var(--surface-2); border:1px solid rgba(255,255,255,0.08); font-size:16px; }
     .list-item.active { border-color:var(--gold); background:rgba(226,178,66,0.16); }
-    .modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:14px; background:rgba(0,0,0,0.82); z-index:100; }
+    .modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; padding:10px; background:rgba(0,0,0,0.84); z-index:100; }
     .modal.open { display:flex; }
-    .modal-card { width:100%; max-width:700px; max-height:85dvh; overflow:auto; background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:18px; }
-    .modal-head { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
-    table { width:100%; border-collapse:collapse; font-size:13px; font-variant-numeric:tabular-nums; }
-    th, td { padding:9px 6px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); }
-    th { position:sticky; top:0; background:var(--surface); color:var(--gold); }
+    .modal-card { width:100%; max-width:720px; max-height:88dvh; overflow-y:auto; overflow-x:hidden; background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:14px 10px; }
+    .modal-head { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px; padding:0 4px; }
+    table { width:100%; table-layout:fixed; border-collapse:collapse; font-size:10.5px; font-variant-numeric:tabular-nums; }
+    th, td { padding:7px 1px; text-align:center; border-bottom:1px solid rgba(255,255,255,0.08); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    th { position:sticky; top:0; background:var(--surface); color:var(--gold); font-size:9.5px; }
+    .col-day { width:12%; }
+    .col-hijri { width:13%; }
+    .col-t { width:12.5%; }
     tr.row-btn { cursor:pointer; }
     tr.row-btn.selected td { color:var(--gold); font-weight:700; background:rgba(226,178,66,0.16); }
     #errBox { display:none; font-size:12px; color:#ffb4b4; background:rgba(180,30,30,0.2); border:1px solid rgba(255,100,100,0.4); border-radius:12px; padding:10px; }
@@ -97,11 +100,15 @@
   <div class="modal" id="monthModal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-head">
-        <div><div style="font-weight:800;">Dezember 2026 – Monatsübersicht</div><div style="font-size:12px;color:var(--muted);">Al-'Irschâd Zentrum Hamburg · Tippe auf einen Tag</div></div>
+        <div><div style="font-weight:800;">Dezember 2026 – Monatsübersicht</div><div style="font-size:12px;color:var(--muted);">Al-'Irschâd HH · Tippe auf einen Tag</div></div>
         <button class="btn" id="btnCloseMonth" type="button">Schließen</button>
       </div>
       <table>
-        <thead><tr><th>Tag</th><th>Hijri</th><th>Fadjr</th><th>Schurûq</th><th>Dhuhr</th><th>Asr</th><th>Maghrib</th><th>Ischâ'</th></tr></thead>
+        <colgroup>
+          <col class="col-day" /><col class="col-hijri" />
+          <col class="col-t" /><col class="col-t" /><col class="col-t" /><col class="col-t" /><col class="col-t" /><col class="col-t" />
+        </colgroup>
+        <thead><tr><th>Tag</th><th>Hijri</th><th>Fadjr</th><th>Schur.</th><th>Dhuhr</th><th>Asr</th><th>Magh.</th><th>Ischâ'</th></tr></thead>
         <tbody id="monthTableBody"></tbody>
       </table>
     </div>
@@ -109,16 +116,18 @@
   <script>
     window.addEventListener("error", function (e) { var b = document.getElementById("errBox"); if (b) { b.style.display = "block"; b.textContent = "JS-Fehler: " + e.message; } });
     var SCHEDULE = [
-      {d:1,wd:"Di",h:"21. Radschab",f:"06:09",s:"08:12",dh:"12:14",a:"13:52",m:"16:10",i:"18:05"},{d:2,wd:"Mi",h:"22. Radschab",f:"06:11",s:"08:13",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
-      {d:3,wd:"Do",h:"23. Radschab",f:"06:12",s:"08:15",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},{d:4,wd:"Fr",h:"24. Radschab",f:"06:13",s:"08:16",dh:"12:15",a:"13:50",m:"16:08",i:"18:04"},
-      {d:5,wd:"Sa",h:"25. Radschab",f:"06:14",s:"08:18",dh:"12:15",a:"13:50",m:"16:08",i:"18:03"},{d:6,wd:"So",h:"26. Radschab",f:"06:15",s:"08:19",dh:"12:16",a:"13:50",m:"16:07",i:"18:03"},
-      {d:7,wd:"Mo",h:"27. Radschab",f:"06:16",s:"08:20",dh:"12:16",a:"13:50",m:"16:07",i:"18:03"},{d:8,wd:"Di",h:"28. Radschab",f:"06:17",s:"08:21",dh:"12:16",a:"13:49",m:"16:06",i:"18:03"},
-      {d:9,wd:"Mi",h:"29. Radschab",f:"06:18",s:"08:23",dh:"12:17",a:"13:49",m:"16:06",i:"18:03"},{d:10,wd:"Do",h:"1. Scha'bân",f:"06:19",s:"08:24",dh:"12:17",a:"13:49",m:"16:06",i:"18:02"},
-      {d:11,wd:"Fr",h:"2. Scha'bân",f:"06:20",s:"08:25",dh:"12:18",a:"13:49",m:"16:06",i:"18:02"},{d:12,wd:"Sa",h:"3. Scha'bân",f:"06:21",s:"08:26",dh:"12:18",a:"13:49",m:"16:05",i:"18:02"},
-      {d:13,wd:"So",h:"4. Scha'bân",f:"06:22",s:"08:27",dh:"12:19",a:"13:49",m:"16:05",i:"18:03"},{d:14,wd:"Mo",h:"5. Scha'bân",f:"06:23",s:"08:28",dh:"12:19",a:"13:49",m:"16:05",i:"18:03"},
-      {d:15,wd:"Di",h:"6. Scha'bân",f:"06:23",s:"08:29",dh:"12:20",a:"13:50",m:"16:06",i:"18:03"},{d:16,wd:"Mi",h:"7. Scha'bân",f:"06:24",s:"08:30",dh:"12:20",a:"13:50",m:"16:06",i:"18:03"},
-      {d:17,wd:"Do",h:"8. Scha'bân",f:"06:25",s:"08:30",dh:"12:21",a:"13:50",m:"16:06",i:"18:03"},{d:18,wd:"Fr",h:"9. Scha'bân",f:"06:25",s:"08:31",dh:"12:21",a:"13:50",m:"16:06",i:"18:04"},
-      {d:19,wd:"Sa",h:"10. Scha'bân",f:"06:26",s:"08:32",dh:"12:22",a:"13:51",m:"16:06",i:"18:04"},{d:20,wd:"So",h:"11. Scha'bân",f:"06:27",s:"08:32",dh:"12:22",a:"13:51",m:"16:07",i:"18:04"},
+      {d:1,wd:"Di",h:"21. Radschab",hs:"21. Ra",f:"06:09",s:"08:12",dh:"12:14",a:"13:52",m:"16:10",i:"18:05"},{d:2,wd:"Mi",h:"22. Radschab",hs:"22. Ra",f:"06:11",s:"08:13",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
+      {d:3,wd:"Do",h:"23. Radschab",hs:"23. Ra",f:"06:12",s:"08:15",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},{d:4,wd:"Fr",h:"24. Radschab",hs:"24. Ra",f:"06:13",s:"08:16",dh:"12:15",a:"13:50",m:"16:08",i:"18:04"},
+      {d:5,wd:"Sa",h:"25. Radschab",hs:"25. Ra",f:"06:14",s:"08:18",dh:"12:15",a:"13:50",m:"16:08",i:"18:03"},{d:6,wd:"So",h:"26. Radschab",hs:"26. Ra",f:"06:15",s:"08:19",dh:"12:16",a:"13:50",m:"16:07",i:"18:03"},
+      {d:7,wd:"Mo",h:"27. Radschab",hs:"27. Ra",f:"06:16",s:"08:20",dh:"12:16",a:"13:50",m:"16:07",i:"18:03"},{d:8,wd:"Di",h:"28. Radschab",hs:"28. Ra",f:"06:17",s:"08:21",dh:"12:16",a:"13:49",m:"16:06",i:"18:03"},
+      {d:9,wd:"Mi",h:"29. Radschab",hs:"29. Ra",f:"06:18",s:"08:23",dh:"12:17",a:"13:49",m:"16:06",i:"18:03"},{d:10,wd:"Do",h:"1. Scha'bân",hs:"1. Sch",f:"06:19",s:"08:24",dh:"12:17",a:"13:49",m:"16:06",i:"18:02"},
+      {d:11,wd:"Fr",h:"2. Scha'bân",hs:"2. Sch",f:"06:20",s:"08:25",dh:"12:18",a:"13:49",m:"16:06",i:"18:02"},{d:12,wd:"Sa",h:"3. Scha'bân",hs:"3. Sch",f:"06:21",s:"08:26",dh:"12:18",a:"13:49",m:"16:05",i:"18:02"},
+      {d:13,wd:"So",h:"4. Scha'bân",hs:"4. Sch",f:"06:22",s:"08:27",dh:"12:19",a:"13:49",m:"16:05",i:"18:03"},{d:14,wd:"Mo",h:"5. Scha'bân",hs:"5. Sch",f:"06:23",s:"08:28",dh:"12:19",a:"13:49",m:"16:05",i:"18:03"},
+      {d:15,wd:"Di",h:"6. Scha'bân",hs:"6. Sch",f:"06:23",s:"08:29",dh:"12:20",a:"13:50",m:"16:06",i:"18:03"},{d:16,wd:"Mi",h:"7. Scha'bân",hs:"7. Sch",f:"06:24",s:"08:30",dh:"12:20",a:"13:50",m:"16:06",i:"18:03"},
+      {d:17,wd:"Do",h:"8. Scha'bân",hs:"8. Sch",f:"06:25",s:"08:30",dh:"12:21",a:"13:50",m:"16:06",i:"18:03"},{d:18,wd:"Fr",h:"9. Scha'bân",hs:"9. Sch",f:"06:25",s:"08:31",dh:"12:21",a:"13:50",m:"16:06",i:"18:04"},
+      {d:19,wd:"Sa",h:"10. Scha'bân",hs:"10. Sc",f:"06:26",s:"08:32",dh:"12:22",a:"13:51",m:"16:06",i:"18:04"},{d:20,wd:"So",h:"11. Scha'bân",hs:"11. Sc",f:"06:27",s:"08:32",dh:"12:22",a:"13:51",m:"16:07",i:"18:04"},
+      {d:21,wd:"Mo",h:"12. Scha'bân",hs:"12. Sc",f:"06:27",s:"08:33",dh:"12:23",a:"13:52",m:"16:07",i:"18:05"},{d:22,wd:"Di",h:"13. Scha'bân",hs:"13. Sc",f:"06:28",s:"08
+h:"12:22",a:"13:51",m:"16:06",i:"18:04"},{d:20,wd:"So",h:"11. Scha'bân",f:"06:27",s:"08:32",dh:"12:22",a:"13:51",m:"16:07",i:"18:04"},
       {d:21,wd:"Mo",h:"12. Scha'bân",f:"06:27",s:"08:33",dh:"12:23",a:"13:52",m:"16:07",i:"18:05"},{d:22,wd:"Di",h:"13. Scha'bân",f:"06:28",s:"08:33",dh:"12:23",a:"13:52",m:"16:08",i:"18:05"},
       {d:23,wd:"Mi",h:"14. Scha'bân",f:"06:28",s:"08:34",dh:"12:24",a:"13:53",m:"16:08",i:"18:06"},{d:24,wd:"Do",h:"15. Scha'bân",f:"06:29",s:"08:34",dh:"12:24",a:"13:53",m:"16:09",i:"18:07"},
       {d:25,wd:"Fr",h:"16. Scha'bân",f:"06:29",s:"08:35",dh:"12:25",a:"13:54",m:"16:10",i:"18:07"},{d:26,wd:"Sa",h:"17. Scha'bân",f:"06:29",s:"08:35",dh:"12:25",a:"13:55",m:"16:10",i:"18:08"},
