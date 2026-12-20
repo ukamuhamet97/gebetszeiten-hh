@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gebetszeiten Hamburg – Al-'Irschâd HH</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            gold: {
+              DEFAULT: '#f5c542',
+              light: '#fce69a',
+              dark: '#c99b1e',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Tabular numerals keep the live countdown steady without jitter */
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Subtle gold glow for the luxury dark card */
+    .gold-card-glow {
+      box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.85), 0 0 36px -14px rgba(245, 197, 66, 0.24);
+    }
+    /* Custom slim scrollbar for the monthly overview modal */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(245, 197, 66, 0.35);
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: rgba(245, 197, 66, 0.6);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#08080A] text-zinc-100 font-sans antialiased flex items-center justify-center p-3 sm:p-5 selection:bg-[#f5c542]/30 selection:text-[#fce69a]">
+
+  <!-- Ambient Luxury Gold Background Glow -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[420px] h-[260px] rounded-full bg-[#f5c542]/10 blur-[110px]"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-[280px] h-[200px] rounded-full bg-[#c99b1e]/10 blur-[100px]"></div>
+  </div>
+
+  <!-- Main Widget Card -->
+  <main class="w-full max-w-[440px] mx-auto bg-[#121215]/95 backdrop-blur-xl border border-zinc-800/90 rounded-3xl p-4 sm:p-5 gold-card-glow relative overflow-hidden">
+
+    <!-- Top Gold Hairline Accent -->
+    <div class="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#f5c542]/75 to-transparent"></div>
+
+    <!-- Header: Brand + Date + Hijri Badge + Month Button -->
+    <header class="flex items-start justify-between gap-2 pb-3.5">
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-[#f5c542] shrink-0" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2.25a.75.75 0 01.75.75v.75a8.25 8.25 0 016.99 12.66.75.75 0 01-.99.27 6.75 6.75 0 01-8.46-9.66.75.75 0 01.47-.42 6.7 6.7 0 001.24-.35V3a.75.75 0 01.75-.75z" />
+            <path d="M12 21a9 9 0 008.25-5.4.75.75 0 00-.94-.99 6.75 6.75 0 01-7.9-10.35.75.75 0 00-.68-1.16A9 9 0 0012 21z" />
+          </svg>
+          <span class="text-xs font-semibold tracking-wider uppercase text-[#f5c542] truncate">
+            AL-'IRSCHÂD HH
+          </span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 mt-1">
+          <p id="currentDateLabel" class="text-[11px] text-zinc-300 font-medium tabular-nums">
+            So, 20. Dez 2026
+          </p>
+          <!-- Islamic Lunar Calendar (Hijri) Badge -->
+          <span
+            id="hijriDateBadge"
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f5c542]/12 border border-[#f5c542]/35 text-[#f5c542] text-[10px] font-semibold leading-tight tracking-tight"
+          >
+            11. Radschab 1448
+          </span>
+        </div>
+      </div>
+
+      <!-- Month Overview Button -->
+      <button
+        id="openMonthBtn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-[#f5c542]/15 border border-zinc-700/80 hover:border-[#f5c542]/50 text-zinc-200 hover:text-[#fce69a] text-xs font-medium transition-all active:scale-95 shrink-0"
+      >
+        <svg class="w-3.5 h-3.5 text-[#f5c542]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>Monat</span>
+      </button>
+    </header>
+
+    <!-- View Mode Switcher (Segmented Control) + Day Navigation -->
+    <div class="flex items-center justify-between gap-2 pb-4 border-b border-zinc-800/80">
+      <!-- Segmented Control: Kompakt / Liste -->
+      <div
+        role="tablist"
+        aria-label="Ansicht wählen"
+        class="inline-flex p-0.5 rounded-xl bg-zinc-950/90 border border-zinc-800/90"
+      >
+        <button
+          id="tabKompakt"
+          role="tab"
+          type="button"
+          aria-selected="true"
+          class="px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-200"
+        >
+          Kompakt
+        </button>
+        <button
+          id="tabListe"
+          role="tab"
+          type="button"
+          aria-selected="false"
+          class="px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-200"
+        >
+          Liste
+        </button>
+      </div>
+
+      <!-- Day Stepper (< Heute >) -->
+      <div class="flex items-center gap-1">
+        <button
+          id="prevDayBtn"
+          type="button"
+          aria-label="Vorheriger Tag"
+          class="p-1.5 rounded-lg text-zinc-400 hover:text-[#f5c542] hover:bg-zinc-800/80 active:scale-95 transition-all"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <button
+          id="todayResetBtn"
+          type="button"
+          class="text-[11px] font-medium px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-[#f5c542] hover:border-[#f5c542]/40 transition-colors"
+        >
+          Heute
+        </button>
+
+        <button
+          id="nextDayBtn"
+          type="button"
+          aria-label="Nächster Tag"
+          class="p-1.5 rounded-lg text-zinc-400 hover:text-[#f5c542] hover:bg-zinc-800/80 active:scale-95 transition-all"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Countdown & Progress Section -->
+    <section aria-live="polite" class="py-4">
+      <div id="countdownLayout" class="flex items-end justify-between gap-3">
+        <div class="min-w-0">
+          <div class="inline-flex items-center gap-1.5 mb-1">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f5c542] opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-[#f5c542]"></span>
+            </span>
+            <span id="activePrayerLabel" class="text-xs font-bold text-[#f5c542] tracking-wider uppercase">
+              Fadjr
+            </span>
+          </div>
+          <p id="nextPrayerSubtitle" class="text-xs text-zinc-400 leading-snug truncate">
+            Bis <span class="text-zinc-200 font-medium">Schurûq</span> (08:32)
+          </p>
+        </div>
+
+        <div id="countdownDisplay" class="text-3xl sm:text-[34px] font-bold tracking-tight text-white leading-none tabular-nums shrink-0">
+          00:00:00
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="mt-3.5 flex items-center gap-2.5">
+        <span id="progressStartLabel" class="text-[10px] font-medium text-zinc-500 tabular-nums shrink-0">06:27</span>
+        <div class="flex-1 h-1.5 bg-zinc-800/90 rounded-full overflow-hidden">
+          <div
+            id="progressBar"
+            class="h-full bg-gradient-to-r from-[#c99b1e] via-[#f5c542] to-[#fce69a] rounded-full transition-all duration-700 ease-out"
+            style="width: 0%"
+          ></div>
+        </div>
+        <span id="progressEndLabel" class="text-[10px] font-medium text-zinc-500 tabular-nums shrink-0">08:32</span>
+      </div>
+    </section>
+
+    <!-- VIEW 1: Kompakt (6 Columns in a single row) -->
+    <section id="kompaktView" aria-label="Kompakte Tagesübersicht" class="pt-3 border-t border-zinc-800/70">
+      <div id="kompaktGrid" class="grid grid-cols-6 gap-1">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: Liste (Detailed vertical rows) -->
+    <section id="listeView" aria-label="Ausführliche Tagesübersicht" class="hidden pt-3 border-t border-zinc-800/70">
+      <div id="listeRows" class="flex flex-col gap-2">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Monthly Overview Modal (All 31 Days of Dec 2026) -->
+  <div
+    id="monthModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-2.5 sm:p-5 bg-black/80 backdrop-blur-sm"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="monthModalTitle"
+  >
+    <div class="w-full max-w-[580px] max-h-[86vh] bg-[#121215] border border-zinc-800 rounded-3xl flex flex-col overflow-hidden shadow-2xl relative">
+      <!-- Top Gold Accent -->
+      <div class="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#f5c542]/75 to-transparent"></div>
+
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-3 px-4 py-3.5 border-b border-zinc-800/90 shrink-0">
+        <div>
+          <h2 id="monthModalTitle" class="text-sm sm:text-base font-bold text-white tracking-tight">
+            Dezember 2026 – Monatsübersicht
+          </h2>
+          <p class="text-[11px] text-zinc-400">
+            Al-'Irschâd Zentrum Hamburg · Tippe auf einen Tag
+          </p>
+        </div>
+        <button
+          id="closeMonthBtn"
+          type="button"
+          aria-label="Monatsübersicht schließen"
+          class="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-zinc-300 hover:text-white transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scrollable Table -->
+      <div class="overflow-y-auto overflow-x-auto custom-scrollbar flex-1 p-1.5 sm:p-3">
+        <table class="w-full text-center border-collapse">
+          <thead class="sticky top-0 bg-[#121215] z-10">
+            <tr class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-[#f5c542] border-b border-zinc-800">
+              <th class="py-2 px-1 text-left pl-1.5">Tag</th>
+              <th class="py-2 px-1">Hijri</th>
+              <th class="py-2 px-1">Fadjr</th>
+              <th class="py-2 px-1">Schur.</th>
+              <th class="py-2 px-1">Dhuhr</th>
+              <th class="py-2 px-1">Asr</th>
+              <th class="py-2 px-1">Magh.</th>
+              <th class="py-2 px-1">Ischâ'</th>
+            </tr>
+          </thead>
+          <tbody id="monthTableBody" class="text-[10px] sm:text-xs tabular-nums divide-y divide-zinc-800/50">
+            <!-- Populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-4 py-2.5 border-t border-zinc-800/90 flex items-center justify-between text-[11px] text-zinc-500 shrink-0">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[#f5c542]"></span>
+          Heutiger Tag markiert
+        </span>
+        <button
+          id="closeMonthFooterBtn"
+          type="button"
+          class="text-xs font-semibold text-[#f5c542] hover:text-[#fce69a] transition-colors"
+        >
+          Schließen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * Exakte Gebetszeiten & Hijri-Daten für Hamburg – Dezember 2026
+     * Quelle: Al-'Irschâd Zentrum Hamburg
+     * Format: Tag -> [Fadjr, Schurûq, Dhuhr, Asr, Maghrib, Ischâ', Hijri-Voll, Hijri-Kurz]
+     */
+    const PRAYER_DATA_DEC_2026 = {
+      1:  ["06:09", "08:12", "12:14", "13:52", "16:10", "18:05", "21. Dschum. II 1448", "21. Dsch II"],
+      2:  ["06:11", "08:13", "12:14", "13:51", "16:09", "18:04", "22. Dschum. II 1448", "22. Dsch II"],
+      3:  ["06:12", "08:15", "12:14", "13:51", "16:09", "18:04", "23. Dschum. II 1448", "23. Dsch II"],
+      4:  ["06:13", "08:16", "12:15", "13:50", "16:08", "18:04", "24. Dschum. II 1448", "24. Dsch II"],
+      5:  ["06:14", "08:18", "12:15", "13:50", "16:08", "18:03", "25. Dschum. II 1448", "25. Dsch II"],
+      6:  ["06:15", "08:19", "12:16", "13:50", "16:07", "18:03", "26. Dschum. II 1448", "26. Dsch II"],
+      7:  ["06:16", "08:20", "12:16", "13:50", "16:07", "18:03", "27. Dschum. II 1448", "27. Dsch II"],
+      8:  ["06:17", "08:21", "12:16", "13:49", "16:06", "18:03", "28. Dschum. II 1448", "28. Dsch II"],
+      9:  ["06:18", "08:23", "12:17", "13:49", "16:06", "18:03", "29. Dschum. II 1448", "29. Dsch II"],
+      10: ["06:19", "08:24", "12:17", "13:49", "16:06", "18:02", "1. Radschab 1448",    "1. Rad"],
+      11: ["06:20", "08:25", "12:18", "13:49", "16:06", "18:02", "2. Radschab 1448",    "2. Rad"],
+      12: ["06:21", "08:26", "12:18", "13:49", "16:05", "18:02", "3. Radschab 1448",    "3. Rad"],
+      13: ["06:22", "08:27", "12:19", "13:49", "16:05", "18:03", "4. Radschab 1448",    "4. Rad"],
+      14: ["06:23", "08:28", "12:19", "13:49", "16:05", "18:03", "5. Radschab 1448",    "5. Rad"],
+      15: ["06:23", "08:29", "12:20", "13:50", "16:06", "18:03", "6. Radschab 1448",    "6. Rad"],
+      16: ["06:24", "08:30", "12:20", "13:50", "16:06", "18:03", "7. Radschab 1448",    "7. Rad"],
+      17: ["06:25", "08:30", "12:21", "13:50", "16:06", "18:03", "8. Radschab 1448",    "8. Rad"],
+      18: ["06:25", "08:31", "12:21", "13:50", "16:06", "18:04", "9. Radschab 1448",    "9. Rad"],
+      19: ["06:26", "08:32", "12:22", "13:51", "16:06", "18:04", "10. Radschab 1448",   "10. Rad"],
+      20: ["06:27", "08:32", "12:22", "13:51", "16:07", "18:04", "11. Radschab 1448",   "11. Rad"],
+      21: ["06:27", "08:33", "12:23", "13:52", "16:07", "18:05", "12. Radschab 1448",   "12. Rad"],
+      22: ["06:28", "08:33", "12:23", "13:52", "16:08", "18:05", "13. Radschab 1448",   "13. Rad"],
+      23: ["06:28", "08:34", "12:24", "13:53", "16:08", "18:06", "14. Radschab 1448",   "14. Rad"],
+      24: ["06:29", "08:34", "12:24", "13:53", "16:09", "18:07", "15. Radschab 1448",   "15. Rad"],
+      25: ["06:29", "08:35", "12:25", "13:54", "16:10", "18:07", "16. Radschab 1448",   "16. Rad"],
+      26: ["06:29", "08:35", "12:25", "13:55", "16:10", "18:08", "17. Radschab 1448",   "17. Rad"],
+      27: ["06:29", "08:35", "12:26", "13:55", "16:11", "18:09", "18. Radschab 1448",   "18. Rad"],
+      28: ["06:30", "08:35", "12:26", "13:56", "16:12", "18:09", "19. Radschab 1448",   "19. Rad"],
+      29: ["06:30", "08:35", "12:27", "13:57", "16:13", "18:10", "20. Radschab 1448",   "20. Rad"],
+      30: ["06:30", "08:35", "12:27", "13:58", "16:14", "18:11", "21. Radschab 1448",   "21. Rad"],
+      31: ["06:30", "08:35", "12:27", "13:59", "16:15", "18:12", "22. Radschab 1448",   "22. Rad"]
+    };
+
+    const PRAYER_LABELS = ["Fadjr", "Schurûq", "Dhuhr", "Asr", "Maghrib", "Ischâ'"];
+    const WEEKDAYS_DE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
+    const STORAGE_KEY = "al_irschad_hh_view_mode";
+
+    // DOM Elements
+    const currentDateLabelEl   = document.getElementById("currentDateLabel");
+    const hijriDateBadgeEl     = document.getElementById("hijriDateBadge");
+    const tabKompaktBtn        = document.getElementById("tabKompakt");
+    const tabListeBtn          = document.getElementById("tabListe");
+    const kompaktViewEl        = document.getElementById("kompaktView");
+    const listeViewEl          = document.getElementById("listeView");
+    const kompaktGridEl        = document.getElementById("kompaktGrid");
+    const listeRowsEl          = document.getElementById("listeRows");
+
+    const prevDayBtn           = document.getElementById("prevDayBtn");
+    const nextDayBtn           = document.getElementById("nextDayBtn");
+    const todayResetBtn        = document.getElementById("todayResetBtn");
+
+    const activePrayerLabelEl  = document.getElementById("activePrayerLabel");
+    const nextPrayerSubtitleEl = document.getElementById("nextPrayerSubtitle");
+    const countdownDisplayEl   = document.getElementById("countdownDisplay");
+    const progressStartLabelEl = document.getElementById("progressStartLabel");
+    const progressEndLabelEl   = document.getElementById("progressEndLabel");
+    const progressBarEl        = document.getElementById("progressBar");
+
+    const openMonthBtn         = document.getElementById("openMonthBtn");
+    const closeMonthBtn        = document.getElementById("closeMonthBtn");
+    const closeMonthFooterBtn  = document.getElementById("closeMonthFooterBtn");
+    const monthModalEl         = document.getElementById("monthModal");
+    const monthTableBodyEl     = document.getElementById("monthTableBody");
+
+    // Determine today's date in Dec 2026 (Fallback: 20.12.2026)
+    function getActualTodayInDec2026() {
+      const now = new Date();
+      if (now.getFullYear() === 2026 && now.getMonth() === 11) {
+        return Math.min(31, Math.max(1, now.getDate()));
+      }
+      return 20;
+    }
+
+    const actualTodayDay = getActualTodayInDec2026();
+    let selectedDay = actualTodayDay;
+
+    // Load saved view mode from localStorage (Default: 'kompakt')
+    let currentView = "kompakt";
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === "kompakt" || saved === "liste") {
+        currentView = saved;
+      }
+    } catch (e) {
+      // Ignore localStorage restrictions
+    }
+
+    function setViewMode(mode) {
+      currentView = mode;
+      try {
+        localStorage.setItem(STORAGE_KEY, mode);
+      } catch (e) {
+        // Ignore localStorage restrictions
+      }
+
+      const isKompakt = mode === "kompakt";
+
+      tabKompaktBtn.setAttribute("aria-selected", String(isKompakt));
+      tabListeBtn.setAttribute("aria-selected", String(!isKompakt));
+
+      if (isKompakt) {
+        tabKompaktBtn.className = "px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#f5c542] text-zinc-950 shadow-sm transition-all duration-200";
+        tabListeBtn.className   = "px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition-all duration-200";
+        kompaktViewEl.classList.remove("hidden");
+        listeViewEl.classList.add("hidden");
+      } else {
+        tabListeBtn.className   = "px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold bg-[#f5c542] text-zinc-950 shadow-sm transition-all duration-200";
+        tabKompaktBtn.className = "px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold text-zinc-400 hover:text-zinc-200 transition-all duration-200";
+        listeViewEl.classList.remove("hidden");
+        kompaktViewEl.classList.add("hidden");
+      }
+    }
+
+    function timeStrToDate(year, monthIndex, day, timeStr) {
+      const [hours, minutes] = timeStr.split(":").map(Number);
+      return new Date(year, monthIndex, day, hours, minutes, 0, 0);
+    }
+
+    function pad2(num) {
+      return String(num).padStart(2, "0");
+    }
+
+    function formatDuration(ms) {
+      const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      return `${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+    }
+
+    function updateHeader() {
+      const dateObj = new Date(2026, 11, selectedDay);
+      const weekday = WEEKDAYS_DE[dateObj.getDay()];
+      currentDateLabelEl.textContent = `${weekday}, ${selectedDay}. Dez 2026`;
+
+      // Update Hijri badge with exact Islamic lunar calendar date
+      const dayEntry = PRAYER_DATA_DEC_2026[selectedDay];
+      hijriDateBadgeEl.textContent = dayEntry[6];
+
+      prevDayBtn.disabled = selectedDay <= 1;
+      prevDayBtn.classList.toggle("opacity-25", selectedDay <= 1);
+      prevDayBtn.classList.toggle("pointer-events-none", selectedDay <= 1);
+
+      nextDayBtn.disabled = selectedDay >= 31;
+      nextDayBtn.classList.toggle("opacity-25", selectedDay >= 31);
+      nextDayBtn.classList.toggle("pointer-events-none", selectedDay >= 31);
+
+      const isToday = selectedDay === actualTodayDay;
+      todayResetBtn.classList.toggle("text-[#f5c542]", isToday);
+      todayResetBtn.classList.toggle("border-[#f5c542]/40", isToday);
+    }
+
+    function render() {
+      try {
+        const now = new Date();
+        const times = PRAYER_DATA_DEC_2026[selectedDay].slice(0, 6);
+        const prevDayTimes = PRAYER_DATA_DEC_2026[Math.max(1, selectedDay - 1)].slice(0, 6);
+        const nextDayTimes = PRAYER_DATA_DEC_2026[Math.min(31, selectedDay + 1)].slice(0, 6);
+
+        // Map current wall-clock time onto the selected Dec 2026 date
+        const refNow = new Date(
+          2026, 11, selectedDay,
+          now.getHours(), now.getMinutes(), now.getSeconds(), now.getMilliseconds()
+        );
+
+        const todayDates = times.map(t => timeStrToDate(2026, 11, selectedDay, t));
+
+        let activeIndex = -1; // -1 means before Fadjr (still in previous day's Ischâ')
+        let nextIndex = 0;
+        let startTime, endTime;
+        let activeName = "";
+        let nextName = "";
+        let startLabel = "";
+        let endLabel = "";
+        let isNextTomorrow = false;
+
+        if (refNow < todayDates[0]) {
+          activeIndex = -1;
+          nextIndex = 0;
+          activeName = "Ischâ'";
+          nextName = PRAYER_LABELS[0];
+          startTime = timeStrToDate(2026, 11, selectedDay - 1, prevDayTimes[5]);
+          endTime = todayDates[0];
+          startLabel = prevDayTimes[5];
+          endLabel = times[0];
+        } else if (refNow >= todayDates[5]) {
+          activeIndex = 5;
+          nextIndex = 0;
+          isNextTomorrow = true;
+          activeName = PRAYER_LABELS[5];
+          nextName = PRAYER_LABELS[0];
+          startTime = todayDates[5];
+          endTime = timeStrToDate(2026, 11, selectedDay + 1, nextDayTimes[0]);
+          startLabel = times[5];
+          endLabel = nextDayTimes[0];
+        } else {
+          for (let i = 0; i < 5; i++) {
+            if (refNow >= todayDates[i] && refNow < todayDates[i + 1]) {
+              activeIndex = i;
+              nextIndex = i + 1;
+              break;
+            }
+          }
+          activeName = PRAYER_LABELS[activeIndex];
+          nextName = PRAYER_LABELS[nextIndex];
+          startTime = todayDates[activeIndex];
+          endTime = todayDates[nextIndex];
+          startLabel = times[activeIndex];
+          endLabel = times[nextIndex];
+        }
+
+        const remainingMs = endTime - refNow;
+        const totalWindowMs = endTime - startTime;
+        const elapsedMs = refNow - startTime;
+        const progressPercent = Math.min(100, Math.max(0, (elapsedMs / totalWindowMs) * 100));
+
+        activePrayerLabelEl.textContent = activeName;
+        countdownDisplayEl.textContent = formatDuration(remainingMs);
+        nextPrayerSubtitleEl.innerHTML = isNextTomorrow
+          ? `Bis <span class="text-zinc-200 font-medium">${nextName}</span> morgen (${endLabel})`
+          : `Bis <span class="text-zinc-200 font-medium">${nextName}</span> (${endLabel})`;
+
+        progressStartLabelEl.textContent = startLabel;
+        progressEndLabelEl.textContent = endLabel;
+        progressBarEl.style.width = `${progressPercent.toFixed(1)}%`;
+
+        // 1. Render KOMPAKT View (6 columns side-by-side)
+        let kompaktHTML = "";
+        PRAYER_LABELS.forEach((label, idx) => {
+          const isActive = idx === activeIndex;
+          const isPast = activeIndex !== -1 && idx < activeIndex;
+
+          let cellClasses = "flex flex-col items-center justify-center py-2.5 px-0.5 rounded-xl border text-center transition-all ";
+          let labelClasses = "text-[9px] sm:text-[10px] font-medium leading-tight tracking-tight truncate w-full ";
+          let timeClasses = "text-[11px] sm:text-[12px] font-bold leading-tight mt-0.5 tabular-nums ";
+          let dotHTML = "";
+
+          if (isActive) {
+            cellClasses += "bg-[#f5c542]/15 border-[#f5c542]/60 shadow-[0_0_12px_-3px_rgba(245,197,66,0.45)]";
+            labelClasses += "text-[#f5c542]";
+            timeClasses += "text-[#fce69a]";
+            dotHTML = `<span class="w-1 h-1 rounded-full bg-[#f5c542] mt-1"></span>`;
+          } else if (isPast) {
+            cellClasses += "bg-transparent border-transparent opacity-35";
+            labelClasses += "text-zinc-400";
+            timeClasses += "text-zinc-400";
+            dotHTML = `<span class="w-1 h-1 rounded-full bg-transparent mt-1"></span>`;
+          } else {
+            cellClasses += "bg-zinc-900/60 border-zinc-800/70";
+            labelClasses += "text-zinc-400";
+            timeClasses += "text-zinc-100";
+            dotHTML = `<span class="w-1 h-1 rounded-full bg-transparent mt-1"></span>`;
+          }
+
+          kompaktHTML += `
+            <div class="${cellClasses}">
+              <span class="${labelClasses}">${label}</span>
+              <span class="${timeClasses}">${times[idx]}</span>
+              ${dotHTML}
+            </div>
+          `;
+        });
+        kompaktGridEl.innerHTML = kompaktHTML;
+
+        // 2. Render LISTE View (6 vertical rows)
+        let listeHTML = "";
+        PRAYER_LABELS.forEach((label, idx) => {
+          const isActive = idx === activeIndex;
+          const isPast = activeIndex !== -1 && idx < activeIndex;
+
+          let rowClasses = "flex items-center justify-between px-3.5 py-2.5 rounded-2xl border transition-all ";
+          let nameClasses = "text-sm font-medium ";
+          let timeClasses = "text-sm font-bold tabular-nums ";
+          let badgeHTML = "";
+
+          if (isActive) {
+            rowClasses += "bg-[#f5c542]/12 border-[#f5c542]/50 shadow-[0_0_16px_-6px_rgba(245,197,66,0.35)]";
+            nameClasses += "text-[#fce69a] font-semibold";
+            timeClasses += "text-[#f5c542]";
+            badgeHTML = `<span class="ml-2 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#f5c542]/20 text-[#f5c542] border border-[#f5c542]/30">Aktiv</span>`;
+          } else if (isPast) {
+            rowClasses += "bg-zinc-900/20 border-transparent opacity-40";
+            nameClasses += "text-zinc-400";
+            timeClasses += "text-zinc-400";
+          } else {
+            rowClasses += "bg-zinc-900/60 border-zinc-800/70";
+            nameClasses += "text-zinc-200";
+            timeClasses += "text-zinc-100";
+          }
+
+          listeHTML += `
+            <div class="${rowClasses}">
+              <div class="flex items-center">
+                <span class="${nameClasses}">${label}</span>
+                ${badgeHTML}
+              </div>
+              <span class="${timeClasses}">${times[idx]}</span>
+            </div>
+          `;
+        });
+        listeRowsEl.innerHTML = listeHTML;
+      } catch (err) {
+        console.error("Fehler beim Aktualisieren der Gebetszeiten:", err);
+      }
+    }
+
+    // Build Monthly Overview Table (All 31 days with Hijri column)
+    function buildMonthTable() {
+      let rowsHTML = "";
+      for (let day = 1; day <= 31; day++) {
+        const entry = PRAYER_DATA_DEC_2026[day];
+        const dateObj = new Date(2026, 11, day);
+        const weekday = WEEKDAYS_DE[dateObj.getDay()];
+        const isToday = day === actualTodayDay;
+        const isSelected = day === selectedDay;
+
+        let trClasses = "cursor-pointer transition-colors ";
+        if (isToday) {
+          trClasses += "bg-[#f5c542]/20 text-[#fce69a] font-semibold";
+        } else if (isSelected) {
+          trClasses += "bg-zinc-800/80 text-white";
+        } else {
+          trClasses += "text-zinc-300 hover:bg-zinc-800/40";
+        }
+
+        rowsHTML += `
+          <tr data-day="${day}" class="${trClasses}">
+            <td class="py-2 px-1 text-left pl-1.5 whitespace-nowrap">
+              <span class="${isToday ? 'text-[#f5c542] font-bold' : 'text-zinc-400'}">${pad2(day)}.</span>
+              <span class="text-[9px] opacity-75 ml-0.5">${weekday}</span>
+            </td>
+            <td class="py-2 px-1 whitespace-nowrap text-[9px] sm:text-[10px] ${isToday ? 'text-[#f5c542]' : 'text-[#f5c542]/80'} font-medium">
+              ${entry[7]}
+            </td>
+            <td class="py-2 px-1">${entry[0]}</td>
+            <td class="py-2 px-1">${entry[1]}</td>
+            <td class="py-2 px-1">${entry[2]}</td>
+            <td class="py-2 px-1">${entry[3]}</td>
+            <td class="py-2 px-1">${entry[4]}</td>
+            <td class="py-2 px-1">${entry[5]}</td>
+          </tr>
+        `;
+      }
+      monthTableBodyEl.innerHTML = rowsHTML;
+
+      // Clicking a row selects that day and closes the modal
+      monthTableBodyEl.querySelectorAll("tr[data-day]").forEach(row => {
+        row.addEventListener("click", () => {
+          selectedDay = Number(row.getAttribute("data-day"));
+          updateHeader();
+          render();
+          closeMonthModal();
+        });
+      });
+    }
+
+    function openMonthModal() {
+      buildMonthTable();
+      monthModalEl.classList.remove("hidden");
+      monthModalEl.classList.add("flex");
+      // Auto-scroll to today's row
+      const todayRow = monthTableBodyEl.querySelector(`tr[data-day="${actualTodayDay}"]`);
+      if (todayRow) {
+        todayRow.scrollIntoView({ block: "center", behavior: "smooth" });
+      }
+    }
+
+    function closeMonthModal() {
+      monthModalEl.classList.add("hidden");
+      monthModalEl.classList.remove("flex");
+    }
+
+    // Event Listeners
+    tabKompaktBtn.addEventListener("click", () => setViewMode("kompakt"));
+    tabListeBtn.addEventListener("click", () => setViewMode("liste"));
+
+    prevDayBtn.addEventListener("click", () => {
+      if (selectedDay > 1) {
+        selectedDay--;
+        updateHeader();
+        render();
+      }
+    });
+
+    nextDayBtn.addEventListener("click", () => {
+      if (selectedDay < 31) {
+        selectedDay++;
+        updateHeader();
+        render();
+      }
+    });
+
+    todayResetBtn.addEventListener("click", () => {
+      selectedDay = actualTodayDay;
+      updateHeader();
+      render();
+    });
+
+    openMonthBtn.addEventListener("click", openMonthModal);
+    closeMonthBtn.addEventListener("click", closeMonthModal);
+    closeMonthFooterBtn.addEventListener("click", closeMonthModal);
+
+    // Close modal when clicking backdrop
+    monthModalEl.addEventListener("click", (e) => {
+      if (e.target === monthModalEl) {
+        closeMonthModal();
+      }
+    });
+
+    // Initialize
+    setViewMode(currentView);
+    updateHeader();
+    render();
+    setInterval(render, 1000);
+  </script>
+</body>
+</html>
