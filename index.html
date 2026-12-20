@@ -29,7 +29,7 @@
     .app { min-height: 100dvh; display: flex; justify-content: center; padding: 12px; }
     .panel {
       width: 100%;
-      max-width: 680px;
+      max-width: 720px;
       min-height: calc(100dvh - 24px);
       background: rgba(20, 18, 15, 0.97);
       border: 1px solid var(--border);
@@ -72,22 +72,45 @@
     .progress-track { height: 8px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; }
     .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b68823, var(--gold)); }
     .row-6 { display: flex; gap: 5px; width: 100%; }
-    .tile { flex: 1 1 0; background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 2px; text-align: center; overflow: hidden; }
+    .tile { flex: 1 1 0; background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 11px 2px; text-align: center; overflow: hidden; }
     .tile.active { border-color: var(--gold); background: rgba(226, 178, 66, 0.16); }
     .tile-name { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .tile-time { margin-top: 4px; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .tile-time { margin-top: 4px; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .list-stack { display: none; flex-direction: column; gap: 8px; }
     .list-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); font-size: 15px; }
     .list-item.active { border-color: var(--gold); background: rgba(226, 178, 66, 0.16); }
-    .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 8px; background: rgba(0,0,0,0.86); z-index: 100; }
+    .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6px; background: rgba(0,0,0,0.88); z-index: 100; }
     .modal.open { display: flex; }
-    .modal-card { width: 100%; max-width: 740px; max-height: 90dvh; overflow-y: auto; overflow-x: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 12px 8px; }
+    .modal-card {
+      width: 100%;
+      max-width: 760px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 12px 6px;
+    }
     .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; padding: 0 4px; }
-    table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 10px; font-variant-numeric: tabular-nums; }
-    th, td { padding: 7px 1px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.08); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    th { position: sticky; top: 0; background: var(--surface); color: var(--gold); font-size: 9px; }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 7px 0;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      white-space: nowrap;
+      overflow: hidden;
+      letter-spacing: -0.02em;
+    }
+    th { position: sticky; top: 0; background: var(--surface); color: var(--gold); font-size: 9.5px; font-weight: 800; }
     tr.row-btn { cursor: pointer; }
-    tr.row-btn.selected td { color: var(--gold); font-weight: 700; background: rgba(226, 178, 66, 0.16); }
+    tr.row-btn.selected td { color: var(--gold); font-weight: 800; background: rgba(226, 178, 66, 0.16); }
     #errBox { display: none; font-size: 12px; color: #ffb4b4; background: rgba(180,30,30,0.22); border: 1px solid rgba(255,100,100,0.45); border-radius: 12px; padding: 10px; }
   </style>
 </head>
@@ -113,74 +136,8 @@
         <div class="stepper">
           <button class="btn" id="btnPrev" type="button">&lt;</button>
           <button class="btn" id="btnToday" type="button">Heute</button>
-          <button class="btn" id="btnNext" type="button">&gt;</button>
-        </div>
-      </div>
-      <section class="hero">
-        <div class="hero-top">
-          <div>
-            <div class="phase" id="phaseText">SCHURÛQ</div>
-            <div class="next" id="nextText">Bis Dhuhr (12:22)</div>
-          </div>
-          <div class="clock-box">
-            <div class="countdown" id="countdownText">00:00:00</div>
-            <div class="hm" id="hmText">0 Std. 0 Min.</div>
-          </div>
-        </div>
-        <div>
-          <div class="progress-labels">
-            <span id="startTimeText">08:32</span>
-            <span id="endTimeText">12:22</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        </div>
-      </section>
-      <section class="row-6" id="compactGrid">
-        <div class="tile"><div class="tile-name">Fadjr</div><div class="tile-time">06:27</div></div>
-        <div class="tile active"><div class="tile-name">Schurûq</div><div class="tile-time">08:32</div></div>
-        <div class="tile"><div class="tile-name">Dhuhr</div><div class="tile-time">12:22</div></div>
-        <div class="tile"><div class="tile-name">Asr</div><div class="tile-time">13:51</div></div>
-        <div class="tile"><div class="tile-name">Maghrib</div><div class="tile-time">16:07</div></div>
-        <div class="tile"><div class="tile-name">Ischâ'</div><div class="tile-time">18:04</div></div>
-      </section>
-      <section class="list-stack" id="listStack"></section>
-    </main>
-  </div>
-
-  <div class="modal" id="monthModal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-head">
-        <div>
-          <div style="font-weight:800;">Dezember 2026 – Monatsübersicht</div>
-          <div style="font-size:12px;color:var(--muted);">Al-'Irschâd HH · Tippe auf einen Tag</div>
-        </div>
-        <button class="btn" id="btnCloseMonth" type="button">Schließen</button>
-      </div>
-      <table>
-        <colgroup>
-          <col style="width:12%" /><col style="width:13%" />
-          <col style="width:12.5%" /><col style="width:12.5%" /><col style="width:12.5%" />
-          <col style="width:12.5%" /><col style="width:12.5%" /><col style="width:12.5%" />
-        </colgroup>
-        <thead>
-          <tr><th>Tag</th><th>Hijri</th><th>Fadjr</th><th>Schur.</th><th>Dhuhr</th><th>Asr</th><th>Magh.</th><th>Ischâ'</th></tr>
-        </thead>
-        <tbody id="monthTableBody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <script>
-    (function () {
-      function showErr(msg) {
-        var b = document.getElementById("errBox");
-        if (b) { b.style.display = "block"; b.textContent = "Fehler: " + msg; }
-      }
-      window.onerror = function (m) { showErr(m); };
-
-      var SCHEDULE = [
-        {d:1,wd:"Di",h:"21. Radschab",hs:"21.Ra",f:"06:09",s:"08:12",dh:"12:14",a:"13:52",m:"16:10",i:"18:05"},
-        {d:2,wd:"Mi",h:"22. Radschab",hs:"22.Ra",f:"06:11",s:"08:13",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
+          <button class="btn" id="btnNext" type="
+,f:"06:11",s:"08:13",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
         {d:3,wd:"Do",h:"23. Radschab",hs:"23.Ra",f:"06:12",s:"08:15",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
         {d:4,wd:"Fr",h:"24. Radschab",hs:"24.Ra",f:"06:13",s:"08:16",dh:"12:15",a:"13:50",m:"16:08",i:"18:04"},
         {d:5,wd:"Sa",h:"25. Radschab",hs:"25.Ra",f:"06:14",s:"08:18",dh:"12:15",a:"13:50",m:"16:08",i:"18:03"},
