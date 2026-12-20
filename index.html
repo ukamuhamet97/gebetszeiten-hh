@@ -2,252 +2,336 @@
 <html lang="de" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gebetszeiten Hamburg – Al-'Irschâd HH</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<style>
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    min-height: 100dvh !important;
-    height: 100dvh !important;
-    background: radial-gradient(circle at 50% 18%, rgba(212, 168, 67, 0.2), #0b0b0d 72%) !important;
-    overflow-x: hidden !important;
-  }
-
-  body {
-    display: flex !important;
-    flex-direction: column !important;
-    padding: 14px !important;
-    box-sizing: border-box !important;
-  }
-
-  body > *, main, .app, .container, .prayer-shell, [class*="card"], [class*="wrap"] {
-    width: 100% !important;
-    max-width: none !important;
-    min-height: 0 !important;
-    height: auto !important;
-    flex: 1 1 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-  }
-</style>
- 
-
-  
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-          },
-          colors: {
-            gold: {
-              DEFAULT: '#f5c542',
-              light: '#fce69a',
-              dark: '#c99b1e',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>Gebetszeiten Hamburg – Al-'Irschâd</title>
   <style>
-    /* Tabular numerals keep the live countdown steady without jitter */
-    .tabular-nums {
+    :root {
+      --bg: #0b0b0d;
+      --card: #141311;
+      --card-2: #1c1a16;
+      --border: rgba(212, 168, 67, 0.24);
+      --gold: #e0b243;
+      --gold-soft: rgba(224, 178, 67, 0.14);
+      --text: #f5f3ee;
+      --muted: #a69f90;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 12%, rgba(224, 178, 67, 0.18), var(--bg) 62%);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 14px 28px;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 560px;
+      background: rgba(20, 19, 17, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      font-size: 15px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+    }
+
+    .sub {
+      margin-top: 4px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn.active, .btn.primary {
+      background: var(--gold);
+      color: #12100b;
+      border-color: var(--gold);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: #0f0e0c;
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.06);
+      gap: 4px;
+    }
+
+    .seg .btn { border: none; padding: 7px 12px; border-radius: 10px; }
+
+    .nav { display: inline-flex; gap: 6px; }
+
+    .hero {
+      background: linear-gradient(180deg, rgba(224, 178, 67, 0.12), rgba(28, 26, 22, 0.85));
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .hero-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .phase {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .next-label {
+      font-size: 15px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .countdown {
+      font-size: clamp(32px, 8vw, 46px);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+
+    .hm-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .bar-wrap { margin-top: 14px; }
+    .bar-times {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
       font-variant-numeric: tabular-nums;
     }
-    /* Subtle gold glow for the luxury dark card */
-    .gold-card-glow {
-      box-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.85), 0 0 36px -14px rgba(245, 197, 66, 0.24);
+    .bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      overflow: hidden;
     }
-    /* Custom slim scrollbar for the monthly overview modal */
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 5px;
-      height: 5px;
+    .bar > i {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b88924, var(--gold));
+      transition: width 0.4s ease;
     }
-    .custom-scrollbar::-webkit-scrollbar-track {
-      background: rgba(255, 255, 255, 0.03);
-      border-radius: 9999px;
+
+    .grid-compact {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
     }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: rgba(245, 197, 66, 0.35);
-      border-radius: 9999px;
+
+    .slot {
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
     }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: rgba(245, 197, 66, 0.6);
+
+    .slot.current {
+      border-color: var(--gold);
+      background: rgba(224, 178, 67, 0.14);
     }
+
+    .slot .name { font-size: 12px; color: var(--muted); }
+    .slot .time { font-size: 19px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+    .list-view { display: none; flex-direction: column; gap: 8px; }
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: var(--card-2);
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .list-row.current { border-color: var(--gold); background: rgba(224, 178, 67, 0.14); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 84dvh;
+      overflow: auto;
+      background: #141311;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 9px 6px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+    th { color: var(--gold); position: sticky; top: 0; background: #141311; }
+    tr.selected td { background: rgba(224, 178, 67, 0.16); font-weight: 700; color: var(--gold); }
+    tr.clickable { cursor: pointer; }
   </style>
 </head>
-<body class="min-h-screen bg-[#08080A] text-zinc-100 font-sans antialiased flex items-center justify-center p-3 sm:p-5 selection:bg-[#f5c542]/30 selection:text-[#fce69a]">
+<body>
+  <div class="page">
+    <main class="shell">
+      <div class="top">
+        <div>
+          <div class="brand"><span class="dot"></span>AL-'IRSCHÂD HH</div>
+          <div class="sub" id="dateLine">So, 20. Dez 2026 <span class="pill">11. Radschab 1448</span></div>
+        </div>
+        <button class="btn" id="openMonthBtn" type="button">Monat</button>
+      </div>
 
-  <!-- Ambient Luxury Gold Background Glow -->
-  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
-    <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[420px] h-[260px] rounded-full bg-[#f5c542]/10 blur-[110px]"></div>
-    <div class="absolute bottom-1/4 right-1/4 w-[280px] h-[200px] rounded-full bg-[#c99b1e]/10 blur-[100px]"></div>
+      <div class="toolbar">
+        <div class="seg">
+          <button class="btn active" id="viewCompactBtn" type="button">Kompakt</button>
+          <button class="btn" id="viewListBtn" type="button">Liste</button>
+        </div>
+        <div class="nav">
+          <button class="btn" id="prevDayBtn" type="button">&lt;</button>
+          <button class="btn" id="todayBtn" type="button">Heute</button>
+          <button class="btn" id="nextDayBtn" type="button">&gt;</button>
+        </div>
+      </div>
+
+      <section class="hero">
+        <div class="hero-row">
+          <div>
+            <div class="phase" id="phaseLabel">SCHURÛQ</div>
+            <div class="next-label" id="nextLabel">Bis Dhuhr (12:22)</div>
+          </div>
+          <div>
+            <div class="countdown" id="countdown">--:--:--</div>
+            <div class="hm-note" id="hmNote">-- Std. -- Min.</div>
+          </div>
+        </div>
+        <div class="bar-wrap">
+          <div class="bar-times">
+            <span id="barStart">--:--</span>
+            <span id="barEnd">--:--</span>
+          </div>
+          <div class="bar"><i id="barFill"></i></div>
+        </div>
+      </section>
+
+      <section class="grid-compact" id="compactView"></section>
+      <section class="list-view" id="listView"></section>
+    </main>
   </div>
 
-  <!-- Main Widget Card -->
-  <main class="w-full max-w-[440px] mx-auto bg-[#121215]/95 backdrop-blur-xl border border-zinc-800/90 rounded-3xl p-4 sm:p-5 gold-card-glow relative overflow-hidden">
-
-    <!-- Top Gold Hairline Accent -->
-    <div class="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#f5c542]/75 to-transparent"></div>
-
-    <!-- Header: Brand + Date + Hijri Badge + Month Button -->
-    <header class="flex items-start justify-between gap-2 pb-3.5">
-      <div class="min-w-0">
-        <div class="flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-[#f5c542] shrink-0" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 2.25a.75.75 0 01.75.75v.75a8.25 8.25 0 016.99 12.66.75.75 0 01-.99.27 6.75 6.75 0 01-8.46-9.66.75.75 0 01.47-.42 6.7 6.7 0 001.24-.35V3a.75.75 0 01.75-.75z" />
-            <path d="M12 21a9 9 0 008.25-5.4.75.75 0 00-.94-.99 6.75 6.75 0 01-7.9-10.35.75.75 0 00-.68-1.16A9 9 0 0012 21z" />
-          </svg>
-          <span class="text-xs font-semibold tracking-wider uppercase text-[#f5c542] truncate">
-            AL-'IRSCHÂD HH
-          </span>
-        </div>
-        <div class="flex flex-wrap items-center gap-1.5 mt-1">
-          <p id="currentDateLabel" class="text-[11px] text-zinc-300 font-medium tabular-nums">
-            So, 20. Dez 2026
-          </p>
-          <!-- Islamic Lunar Calendar (Hijri) Badge -->
-          <span
-            id="hijriDateBadge"
-            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#f5c542]/12 border border-[#f5c542]/35 text-[#f5c542] text-[10px] font-semibold leading-tight tracking-tight"
-          >
-            11. Radschab 1448
-          </span>
-        </div>
-      </div>
-
-      <!-- Month Overview Button -->
-      <button
-        id="openMonthBtn"
-        type="button"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-[#f5c542]/15 border border-zinc-700/80 hover:border-[#f5c542]/50 text-zinc-200 hover:text-[#fce69a] text-xs font-medium transition-all active:scale-95 shrink-0"
-      >
-        <svg class="w-3.5 h-3.5 text-[#f5c542]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-        </svg>
-        <span>Monat</span>
-      </button>
-    </header>
-
-    <!-- View Mode Switcher (Segmented Control) + Day Navigation -->
-    <div class="flex items-center justify-between gap-2 pb-4 border-b border-zinc-800/80">
-      <!-- Segmented Control: Kompakt / Liste -->
-      <div
-        role="tablist"
-        aria-label="Ansicht wählen"
-        class="inline-flex p-0.5 rounded-xl bg-zinc-950/90 border border-zinc-800/90"
-      >
-        <button
-          id="tabKompakt"
-          role="tab"
-          type="button"
-          aria-selected="true"
-          class="px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-200"
-        >
-          Kompakt
-        </button>
-        <button
-          id="tabListe"
-          role="tab"
-          type="button"
-          aria-selected="false"
-          class="px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-200"
-        >
-          Liste
-        </button>
-      </div>
-
-      <!-- Day Stepper (< Heute >) -->
-      <div class="flex items-center gap-1">
-        <button
-          id="prevDayBtn"
-          type="button"
-          aria-label="Vorheriger Tag"
-          class="p-1.5 rounded-lg text-zinc-400 hover:text-[#f5c542] hover:bg-zinc-800/80 active:scale-95 transition-all"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-
-        <button
-          id="todayResetBtn"
-          type="button"
-          class="text-[11px] font-medium px-2 py-1 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-300 hover:text-[#f5c542] hover:border-[#f5c542]/40 transition-colors"
-        >
-          Heute
-        </button>
-
-        <button
-          id="nextDayBtn"
-          type="button"
-          aria-label="Nächster Tag"
-          class="p-1.5 rounded-lg text-zinc-400 hover:text-[#f5c542] hover:bg-zinc-800/80 active:scale-95 transition-all"
-        >
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Live Countdown & Progress Section -->
-    <section aria-live="polite" class="py-4">
-      <div id="countdownLayout" class="flex items-end justify-between gap-3">
-        <div class="min-w-0">
-          <div class="inline-flex items-center gap-1.5 mb-1">
-            <span class="relative flex h-2 w-2">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#f5c542] opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2 w-2 bg-[#f5c542]"></span>
-            </span>
-            <span id="activePrayerLabel" class="text-xs font-bold text-[#f5c542] tracking-wider uppercase">
-              Fadjr
-            </span>
-          </div>
-          <p id="nextPrayerSubtitle" class="text-xs text-zinc-400 leading-snug truncate">
-            Bis <span class="text-zinc-200 font-medium">Schurûq</span> (08:32)
-          </p>
-        </div>
-
-        <div id="countdownDisplay" class="text-3xl sm:text-[34px] font-bold tracking-tight text-white leading-none tabular-nums shrink-0">
-          00:00:00
-        </div>
-      </div>
-
-      <!-- Progress Bar -->
-      <div class="mt-3.5 flex items-center gap-2.5">
-        <span id="progressStartLabel" class="text-[10px] font-medium text-zinc-500 tabular-nums shrink-0">06:27</span>
-        <div class="flex-1 h-1.5 bg-zinc-800/90 rounded-full overflow-hidden">
-          <div
-            id="progressBar"
-            class="h-full bg-gradient-to-r from-[#c99b1e] via-[#f5c542] to-[#fce69a] rounded-full transition-all duration-700 ease-out"
-            style="width: 0%"
-          ></div>
-        </div>
-        <span id="progressEndLabel" class="text-[10px] font-medium text-zinc-500 tabular-nums shrink-0">08:32</span>
-      </div>
-    </section>
-
-    <!-- VIEW 1: Kompakt (6 Columns in a single row) -->
-    <section id="kompaktView" aria-label="Kompakte Tagesübersicht" class="pt-3 border-t border-zinc-800/70">
-      <div id="kompaktGrid" class="grid grid-cols-6 gap-1">
-        <!-- Populated dynamically -->
-      </div>
-    </section>
-
-    <!-- VIEW 2: Liste (Detailed vertical rows) -->
+  <div class="modal-backdrop" id="monthModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div style="font-weight:700;">Dezember 2026 – Monatsübersicht</div>
+          <div class="sub" style="margin:2px 0 0;">Al-'Irschâd Zentrum Hamburg · Tippe auf einen
+->
     <section id="listeView" aria-label="Ausführliche Tagesübersicht" class="hidden pt-3 border-t border-zinc-800/70">
       <div id="listeRows" class="flex flex-col gap-2">
         <!-- Populated dynamically -->
