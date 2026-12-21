@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>Gebetszeiten Hamburg &amp; Umgebung – Al-'Irschâd</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #14120f;
+      --surface-2: #1c1914;
+      --border: rgba(226, 178, 66, 0.28);
+      --gold: #e2b242;
+      --gold-soft: rgba(226, 178, 66, 0.14);
+      --text: #f7f5f0;
+      --muted: #a9a292;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      overflow-x: clip;
+      background: radial-gradient(circle at 50% 0%, rgba(226, 178, 66, 0.22), transparent 48%), var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: clip;
+    }
+    .panel {
+      width: 100%;
+      max-width: 720px;
+      min-height: calc(100dvh - 24px);
+      background: rgba(20, 18, 15, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 12px;
+      overflow-x: clip;
+    }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.05em; }
+    .dot { width: 11px; height: 11px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 14px var(--gold); }
+    .subtitle { margin-top: 6px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+    .badge { padding: 2px 9px; border-radius: 999px; background: var(--gold-soft); border: 1px solid var(--border); color: var(--gold); font-size: 11px; font-weight: 700; }
+    .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    #btnMonth {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 54px;
+      padding: 10px 15px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex: 0 0 auto;
+      animation: monthBtnIntroFlash 1.25s ease-out 1 forwards;
+    }
+    .cal-icon {
+      width: 19px;
+      height: 19px;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+    }
+    .cal-icon svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+      overflow: visible;
+    }
+    #btnMonth::after {
+      content: "›";
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 900;
+      color: #38bdf8;
+      margin-left: 1px;
+      display: inline-block;
+      animation: monthArrowPulse 1.3s ease-in-out infinite;
+    }
+    #btnMonth.intro-done {
+      animation: none;
+    }
+    #btnMonth:hover::after, #btnMonth:active::after {
+      color: #7dd3fc;
+    }
+    @keyframes monthBtnIntroFlash {
+      0% {
+        transform: scale(1);
+        border-color: var(--border);
+        background: var(--surface-2);
+        box-shadow: 0 0 0 rgba(56, 189, 248, 0);
+      }
+      38% {
+        transform: scale(1.06);
+        border-color: #7dd3fc;
+        background: rgba(14, 165, 233, 0.28);
+        box-shadow: 0 0 24px rgba(56, 189, 248, 0.92), 0 0 8px rgba(186, 230, 253, 0.85);
+      }
+      100% {
+        transform: scale(1);
+        border-color: var(--border);
+        background: var(--surface-2);
+        box-shadow: 0 0 0 rgba(56, 189, 248, 0);
+      }
+    }
+    @keyframes monthArrowPulse {
+      0%, 100% {
+        transform: translateX(0) scale(1);
+        color: #38bdf8;
+        text-shadow: 0 0 8px rgba(56, 189, 248, 0.7);
+      }
+      50% {
+        transform: translateX(4px) scale(1.24);
+        color: #e0f2fe;
+        text-shadow: 0 0 18px rgba(56, 189, 248, 1), 0 0 28px rgba(14, 165, 233, 0.95);
+      }
+    }
+    .btn.active { background: var(--gold); color: #120f09; border-color: var(--gold); }
+    .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: 0 0 auto; }
+    .hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      padding: 28px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(226, 178, 66, 0.14), rgba(28, 25, 20, 0.92));
+    }
+    .hero-top { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .phase {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 22px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(143, 103, 20, 0.52) 0%, rgba(226, 178, 66, 0.65) 30%, rgba(255, 157, 46, 0.72) 55%, rgba(255, 227, 153, 0.65) 75%, rgba(143, 103, 20, 0.52) 100%);
+      background-size: 200% 100%;
+      border: 2px solid #ffe399;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      box-shadow: 0 0 22px rgba(255, 157, 46, 0.55), 0 0 10px rgba(226, 178, 66, 0.55), inset 0 0 12px rgba(255, 243, 204, 0.25);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55), 0 0 12px rgba(255, 243, 204, 0.6);
+      animation: barFlow 9s linear infinite;
+    }
+
+    .phase::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: barShimmer 9s linear infinite;
+      pointer-events: none;
+    }
+    .tile.active {
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid #ffe399;
+      background: linear-gradient(90deg, rgba(143, 103, 20, 0.45) 0%, rgba(226, 178, 66, 0.56) 30%, rgba(255, 157, 46, 0.6) 55%, rgba(255, 227, 153, 0.56) 75%, rgba(143, 103, 20, 0.45) 100%);
+      background-size: 200% 100%;
+      box-shadow: 0 0 22px rgba(255, 157, 46, 0.52), inset 0 0 14px rgba(255, 243, 204, 0.22);
+      animation: barFlow 9s linear infinite;
+      transform: translateY(-2px);
+    }
+
+    .tile.active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: barShimmer 9s linear infinite;
+      pointer-events: none;
+    }
+    .tile.active .tile-name {
+      color: #ffe399;
+      font-weight: 800;
+    }
+    .tile.active .tile-time {
+      color: #fff3cc;
+      text-shadow: 0 0 10px rgba(226, 178, 66, 0.5);
+    }
+    .list-item.active {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255, 227, 153, 0.78);
+      background: linear-gradient(90deg, rgba(143, 103, 20, 0.28) 0%, rgba(226, 178, 66, 0.34) 30%, rgba(255, 157, 46, 0.36) 55%, rgba(255, 227, 153, 0.34) 75%, rgba(143, 103, 20, 0.28) 100%);
+      background-size: 200% 100%;
+      box-shadow: 0 0 18px rgba(226, 178, 66, 0.36), inset 0 0 12px rgba(255, 227, 153, 0.14);
+      animation: barFlow 9s linear infinite;
+    }
+    .list-item.active::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: barShimmer 9s linear infinite;
+      pointer-events: none;
+    }
+    .next { margin-top: 0; margin-bottom: 4px; font-size: 15px; color: var(--muted); }
+    .clock-box {
+      position: relative;
+      text-align: center;
+      padding: 14px 24px 16px;
+      border-radius: 18px;
+      background: rgba(13, 12, 10, 0.72);
+      border: 1px solid transparent;
+      background-clip: padding-box;
+      box-shadow: inset 0 1px 0 rgba(255, 243, 204, 0.08), 0 8px 24px rgba(0, 0, 0, 0.28);
+    }
+    .clock-box::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      border-radius: 19px;
+      padding: 1px;
+      background: linear-gradient(135deg, #ffe399 0%, #ff9d2e 45%, #e2b242 75%, #8f6714 100%);
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+    .countdown { font-size: clamp(34px, 9vw, 52px); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .elapsed { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .elapsed strong { color: var(--gold); font-weight: 700; }
+
+    .progress-labels { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.progress-track {
+      position: relative;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.1);
+      overflow: visible;
+    }
+    .progress-fill {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(143, 103, 20, 0.65) 0%, rgba(226, 178, 66, 0.85) 30%, rgba(255, 157, 46, 0.92) 55%, rgba(255, 227, 153, 0.88) 75%, rgba(143, 103, 20, 0.65) 100%);
+      background-size: 200% 100%;
+      box-shadow: 0 0 14px rgba(255, 157, 46, 0.42);
+      transform: scaleX(0);
+      transform-origin: left center;
+      will-change: transform, background-position;
+      animation: barFlow 6s linear infinite;
+      overflow: hidden;
+    }
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+      transform: translateX(-100%);
+      animation: barShimmer 6s linear infinite;
+      pointer-events: none;
+    }
+    .progress-track::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, rgba(226, 178, 66, 0.16) 50%, transparent 100%);
+      background-size: 200% 100%;
+      animation: barFlow 9s linear infinite;
+      pointer-events: none;
+    }
+    .progress-marker {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #fff3cc;
+      border: 2px solid var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+      transform: translate3d(-50%, -50%, 0);
+      will-change: transform;
+      pointer-events: none;
+    }
+    .progress-sub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .elapsed-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #ff9d2e;
+      box-shadow: 0 0 10px rgba(255, 157, 46, 0.95);
+      animation: pipPulse 6s ease-in-out infinite;
+      flex: 0 0 auto;
+    }
+    .elapsed strong, .elapsed-time { color: #fdba74; font-weight: 700; }
+    .clock-box.urgent .countdown {
+      animation: urgentPulse 6s ease-in-out infinite;
+      color: #ffd46b;
+    }
+    @keyframes barFlow {
+      0% { background-position: 200% 0; }
+      100% { background-position: 0% 0; }
+    }
+    @keyframes barShimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(200%); }
+    }
+    @keyframes pipPulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.95); box-shadow: 0 0 6px rgba(255, 157, 46, 0.45); }
+      50% { opacity: 1; transform: scale(1.12); box-shadow: 0 0 14px rgba(255, 157, 46, 0.85); }
+    }
+    @keyframes urgentPulse {
+      0%, 100% { text-shadow: 0 0 0 rgba(226, 178, 66, 0); }
+      50% { text-shadow: 0 0 16px rgba(226, 178, 66, 0.55); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .progress-fill, .progress-marker { transition: none; }
+      .progress-fill, .progress-fill::after, .progress-track::after, .live-pip, .clock-box.urgent .countdown, #btnMonth, #btnMonth::after, .phase, .tile.active, .tile.active::before,
+    }
+    .row-6 { display: flex; gap: 4px; width: 100%; }
+    .tile {
+      flex: 1 1 0;
+      background: var(--surface-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 10px 2px;
+      text-align: center;
+      overflow: hidden;
+    }
+    .tile-name { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile-time { margin-top: 4px; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .list-stack { display: none; flex-direction: column; gap: 8px; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); font-size: 15px; }
+    .footer-note {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      padding: 12px 4px;
+    }
+    .footer-line-2 { margin-top: 10px; }
+    .footer-note strong { color: var(--gold); font-weight: 700; }
+    .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6px; background: rgba(0,0,0,0.88); z-index: 100; }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 100%;
+      max-height: 92dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 6px 10px;
+    }
+    .modal-head { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding: 0 4px; }
+    .modal-title { font-weight: 800; font-size: 14px; }
+    .modal-sub { font-size: 11px; color: var(--muted); }
+    table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      padding: 7px 1px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      white-space: nowrap;
+      overflow: hidden;
+      letter-spacing: -0.03em;
+    }
+    .day-cell {
+      text-align: left;
+      padding-left: 10px;
+      font-weight: 800;
+      font-size: 11px;
+      white-space: normal;
+      overflow: visible;
+      line-height: 1.25;
+    }
+    .hijri-paren {
+      color: var(--muted);
+      font-size: 9.5px;
+      font-weight: 600;
+      margin-left: 5px;
+      opacity: 0.9;
+      white-space: nowrap;
+    }
+    tr.row-btn.selected .hijri-paren {
+      color: var(--gold);
+      opacity: 1;
+    }
+    .hijri-month-paren {
+      color: #ff9d2e;
+      font-size: 8.5px;
+      font-weight: 700;
+      margin-left: 2px;
+      letter-spacing: 0;
+      white-space: normal;
+      display: inline-grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 2px;
+      vertical-align: top;
+    }
+    .hijri-month-line {
+      grid-column: 2;
+      display: block;
+      padding-left: 0;
+      margin-top: 1px;
+    }
+    tr.row-btn.selected .hijri-month-paren {
+      color: #ff9d2e;
+    }
+    .table-scroll {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      -webkit-overflow-scrolling: touch;
+    }
+    th { position: relative; background: var(--surface); color: var(--gold); font-size: 10px; font-weight: 800; border-bottom: 1px solid rgba(226, 178, 66, 0.35); }
+    th:first-child { text-align: left; padding-left: 14px; }
+    tr.row-btn { cursor: pointer; }
+    tr.row-btn.selected td { color: var(--gold); font-weight: 800; background: rgba(226, 178, 66, 0.16); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="panel">
+      <header class="header">
+        <div>
+          <div class="title"><span class="dot"></span>AL-'IRSCHÂD</div>
+          <div class="subtitle">
+            <span id="dateText">So, 20. Dez 2026</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="badge" id="hijriBadge">11. Radschab</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;"><path d="M8 14s4.5-4.3 4.5-8.1A4.5 4.5 0 0 0 3.5 5.9C3.5 9.7 8 14 8 14Z"/><circle cx="8" cy="6" r="1.6" fill="var(--gold)" stroke="none"/></svg><span>Hamburg &amp; Umgebung</span></span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn" id="btnMonth" type="button">
+            <span class="cal-icon" aria-hidden="true">
+              <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="4.5" width="17" height="15" rx="3" />
+                <line x1="2.5" y1="9.2" x2="19.5" y2="9.2" />
+                <line x1="7" y1="2.2" x2="7" y2="6.2" />
+                <line x1="15" y1="2.2" x2="15" y2="6.2" />
+                <text id="calDayNum" x="11" y="16.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.8" font-weight="900" font-family="system-ui, -apple-system, sans-serif">20</text>
+              </svg>
+            </span>
+            <span>Monatsübersicht</span>
+          </button>
+        </div>
+      </header>
+      <section class="hero">
+        <div class="hero-top">
+          <div class="clock-box">
+            <div class="next" id="nextText">Bis Dhuhr (12:22)</div>
+            <div class="countdown" id="countdownText">00:00:00</div>
+          </div>
+        </div>
+        <div>
+          <div class="progress-labels">
+            <span id="startTimeText">08:32</span>
+            <span class="phase" id="phaseText">SCHURÛQ</span>
+            <span id="endTimeText">12:22</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+            <span class="progress-marker" id="progressMarker" aria-hidden="true"></span>
+          </div>
+          <div class="progress-sub">
+            <span class="elapsed-wrap">
+              <span class="live-pip" aria-hidden="true"></span>
+              <span class="elapsed" id="elapsedText">Asr seit 00:00:00</span>
+            </span>
+          </div>
+        </div>
+      </section>
+      <section class="row-6" id="compactGrid"></section>
+      <section class="list-stack" id="listStack"></section>
+      <footer class="footer-note">
+        <div>Möge Allâh euch im Gebet festigen und es von euch annehmen</div>
+        <div class="footer-line-2">Wenn dir diese Ansicht hilft, freue ich mich über ein Du'a.<br />– <strong>Muhammed Uka</strong> 🌹</div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal" id="monthModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="monthModalTitle">Dezember 2026 · Dschumādā th-thāniya / Radschab</div>
+          <div class="modal-sub">Al-'Irschâd · Hamburg &amp; Umgebung</div>
+        </div>
+        <button class="btn" id="btnCloseMonth" type="button">Schließen</button>
+      </div>
+      <table>
+        <colgroup>
+          <col style="width:28%" />
+          <col style="width:12%" />
+          <col style="width:12%" />
+          <col style="width:12%" />
+          <col style="width:12%" />
+          <col style="width:12%" />
+          <col style="width:12%" />
+        </colgroup>
+        <thead>
+          <tr><th>Tag (H.)</th><th>Fadjr</th><th>Schur.</th><th>Dhuhr</th><th>Asr</th><th>Magh.</th><th>Ischâ'</th></tr>
+        </thead>
+      </table>
+      <div class="table-scroll" id="monthTableScroll">
+        <table>
+          <colgroup>
+            <col style="width:28%" />
+            <col style="width:12%" />
+            <col style="width:12%" />
+            <col style="width:12%" />
+            <col style="width:12%" />
+            <col style="width:12%" />
+            <col style="width:12%" />
+          </colgroup>
+          <tbody id="monthTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var SCHEDULE = [
+        {d:1,wd:"Di",h:"21. Dschumādā th-thāniya",f:"06:09",s:"08:12",dh:"12:14",a:"13:52",m:"16:10",i:"18:05"},
+        {d:2,wd:"Mi",h:"22. Dschumādā th-thāniya",f:"06:11",s:"08:13",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
+        {d:3,wd:"Do",h:"23. Dschumādā th-thāniya",f:"06:12",s:"08:15",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
+        {d:4,wd:"Fr",h:"24. Dschumādā th-thāniya",f:"06:13",s:"08:16",dh:"12:15",a:"13:50",m:"16:08",i:"18:04"},
+        {d:5,wd:"Sa",h:"25. Dschumādā th-thāniya",f:"06:14",s:"08:18",dh:"12:15",a:"13:50",m:"16:08",i:"18:03"},
+        {d:6,wd:"So",h:"26. Dschumādā th-thāniya",f:"06:15",s:"08:19",dh:"12:16",a:"13:50",m:"16:07",i:"18:03"},
+        {d:7,wd:"Mo",h:"27. Dschumādā th-thāniya",f:"06:16",s:"08:20",dh:"12:16",a:"13:50",m:"16:07",i:"18:03"},
+        {d:8,wd:"Di",h:"28. Dschumādā th-thāniya",f:"06:17",s:"08:21",dh:"12:16",a:"13:49",m:"16:06",i:"18:03"},
+        {d:9,wd:"Mi",h:"29. Dschumādā th-thāniya",f:"06:18",s:"08:23",dh:"12:17",a:"13:49",m:"16:06",i:"18:03"},
+        {d:10,wd:"Do",h:"1. Radschab",f:"06:19",s:"08:24",dh:"12:17",a:"13:49",m:"16:06",i:"18:02"},
+        {d:11,wd:"Fr",h:"2. Radschab",f:"06:20",s:"08:25",dh:"12:18",a:"13:49",m:"16:06",i:"18:02"},
+        {d:12,wd:"Sa",h:"3. Radschab",f:"06:21",s:"08:26",dh:"12:18",a:"13:49",m:"16:05",i:"18:02"},
+        {d:13,wd:"So",h:"4. Radschab",f:"06:22",s:"08:27",dh:"12:19",a:"13:49",m:"16:05",i:"18:03"},
+        {d:14,wd:"Mo",h:"5. Radschab",f:"06:23",s:"08:28",dh:"12:19",a:"13:49",m:"16:05",i:"18:03"},
+        {d:15,wd:"Di",h:"6. Radschab",f:"06:23",s:"08:29",dh:"12:20",a:"13:50",m:"16:06",i:"18:03"},
+        {d:16,wd:"Mi",h:"7. Radschab",f:"06:24",s:"08:30",dh:"12:20",a:"13:50",m:"16:06",i:"18:03"},
+        {d:17,wd:"Do",h:"8. Radschab",f:"06:25",s:"08:30",dh:"12:21",a:"13:50",m:"16:06",i:"18:03"},
+        {d:18,wd:"Fr",h:"9. Radschab",f:"06:25",s:"08:31",dh:"12:21",a:"13:50",m:"16:06",i:"18:04"},
+        {d:19,wd:"Sa",h:"10. Radschab",f:"06:26",s:"08:32",dh:"12:22",a:"13:51",m:"16:06",i:"18:04"},
+        {d:20,wd:"So",h:"11. Radschab",f:"06:27",s:"08:32",dh:"12:22",a:"13:51",m:"16:07",i:"18:04"},
+        {d:21,wd:"Mo",h:"12. Radschab",f:"06:27",s:"08:33",dh:"12:23",a:"13:52",m:"16:07",i:"18:05"},
+        {d:22,wd:"Di",h:"13. Radschab",f:"06:28",s:"08:33",dh:"12:23",a:"13:52",m:"16:08",i:"18:05"},
+        {d:23,wd:"Mi",h:"14. Radschab",f:"06:28",s:"08:34",dh:"12:24",a:"13:53",m:"16:08",i:"18:06"},
+        {d:24,wd:"Do",h:"15. Radschab",f:"06:29",s:"08:34",dh:"12:24",a:"13:53",m:"16:09",i:"18:07"},
+        {d:25,wd:"Fr",h:"16. Radschab",f:"06:29",s:"08:35",dh:"12:25",a:"13:54",m:"16:10",i:"18:07"},
+        {d:26,wd:"Sa",h:"17. Radschab",f:"06:29",s:"08:35",dh:"12:25",a:"13:55",m:"16:10",i:"18:08"},
+        {d:27,wd:"So",h:"18. Radschab",f:"06:29",s:"08:35",dh:"12:26",a:"13:55",m:"16:11",i:"18:09"},
+        {d:28,wd:"Mo",h:"19. Radschab",f:"06:30",s:"08:35",dh:"12:26",a:"13:56",m:"16:12",i:"18:09"},
+        {d:29,wd:"Di",h:"20. Radschab",f:"06:30",s:"08:35",dh:"12:27",a:"13:57",m:"16:13",i:"18:10"},
+        {d:30,wd:"Mi",h:"21. Radschab",f:"06:30",s:"08:35",dh:"12:27",a:"13:58",m:"16:14",i:"18:11"},
+        {d:31,wd:"Do",h:"22. Radschab",f:"06:30",s:"08:35",dh:"12:27",a:"13:59",m:"16:15",i:"18:12"}
+      ];
+      var PRAYERS = [["f","Fadjr"],["s","Schurûq"],["dh","Dhuhr"],["a","Asr"],["m","Maghrib"],["i","Ischâ'"]];
+      var mode = "compact";
+      var timerId = null;
+
+      function todayIdx() {
+        var n = new Date();
+        return (n.getFullYear() === 2026 && n.getMonth() === 11) ? Math.min(Math.max(n.getDate() - 1, 0), 30) : 19;
+      }
+      var selectedIndex = todayIdx();
+
+      function pad(n) { return n < 10 ? "0" + n : String(n); }
+      function makeDate(dayObj, hm, offset) {
+        var p = hm.split(":");
+        return new Date(2026, 11, dayObj.d + (offset || 0), Number(p[0]), Number(p[1]), 0, 0);
+      }
+      function formatHM(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+      function formatHMS(ms) {
+        var s = Math.max(0, Math.floor(ms / 1000));
+        return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
+      }
+
+      function renderViews(dayObj, activeKey) {
+        var c = document.getElementById("compactGrid");
+        var l = document.getElementById("listStack");
+        if (!c || !l) return;
+        c.textContent = "";
+        l.textContent = "";
+
+        for (var i = 0; i < PRAYERS.length; i++) {
+          var key = PRAYERS[i][0];
+          var label = PRAYERS[i][1];
+          var isAct = key === activeKey;
+
+          var tile = document.createElement("div");
+          tile.className = isAct ? "tile active" : "tile";
+          var tn = document.createElement("div");
+          tn.className = "tile-name";
+          tn.textContent = label;
+          var tt = document.createElement("div");
+          tt.className = "tile-time";
+          tt.textContent = dayObj[key];
+          tile.appendChild(tn);
+          tile.appendChild(tt);
+          c.appendChild(tile);
+
+          var row = document.createElement("div");
+          row.className = isAct ? "list-item active" : "list-item";
+          var strong = document.createElement("strong");
+          strong.textContent = label;
+          var val = document.createElement("span");
+          val.style.fontWeight = "800";
+          val.style.fontVariantNumeric = "tabular-nums";
+          val.textContent = dayObj[key];
+          row.appendChild(strong);
+          row.appendChild(val);
+          l.appendChild(row);
+        }
+
+        c.style.display = "flex";
+        l.style.display = "none";
+      }
+
+      function renderMonthModal() {
+        var tb = document.getElementById("monthTableBody");
+        if (!tb) return;
+        tb.textContent = "";
+
+        var titleEl = document.getElementById("monthModalTitle");
+        if (titleEl) {
+          var months = [];
+          for (var m = 0; m < SCHEDULE.length; m++) {
+            var parts = SCHEDULE[m].h.split(" ");
+            var mName = parts.slice(1).join(" ");
+            if (mName && months.indexOf(mName) === -1) months.push(mName);
+          }
+          titleEl.textContent = "Dezember 2026 · " + months.join(" / ");
+        }
+
+        for (var i = 0; i < SCHEDULE.length; i++) {
+          var r = SCHEDULE[i];
+          var tr = document.createElement("tr");
+          tr.className = i === selectedIndex ? "row-btn selected" : "row-btn";
+          tr.setAttribute("data-idx", String(i));
+
+          var hParts = r.h.split(".");
+          var hDay = hParts[0].trim();
+          var hMonth = hParts.slice(1).join(".").trim();
+          var isFirstOfMonth = (i === 0) || (hDay === "1");
+
+          if (isFirstOfMonth) {
+            tr.className += " hijri-start-row";
+          }
+
+          var tdDay = document.createElement("td");
+          tdDay.className = "day-cell";
+          tdDay.textContent = String(r.d);
+
+          var spanH = document.createElement("span");
+          spanH.className = isFirstOfMonth ? "hijri-month-paren" : "hijri-paren";
+          if (isFirstOfMonth && hMonth) {
+            var mWords = hMonth.split(" ");
+            if (mWords.length > 1) {
+              var spanPrefix = document.createElement("span");
+              spanPrefix.textContent = "(" + hDay;
+              var spanWord1 = document.createElement("span");
+              spanWord1.textContent = mWords[0];
+              var spanRest = document.createElement("span");
+              spanRest.className = "hijri-month-line";
+              spanRest.textContent = mWords.slice(1).join(" ") + ")";
+              spanH.appendChild(spanPrefix);
+              spanH.appendChild(spanWord1);
+              spanH.appendChild(spanRest);
+            } else {
+              spanH.textContent = " (" + hDay + " " + hMonth + ")";
+            }
+          } else {
+            spanH.textContent = " (" + hDay + ")";
+          }
+          tdDay.appendChild(spanH);
+          tr.appendChild(tdDay);
+
+          var cells = [r.f, r.s, r.dh, r.a, r.m, r.i];
+          for (var j = 0; j < cells.length; j++) {
+            var td = document.createElement("td");
+            td.textContent = cells[j];
+            tr.appendChild(td);
+          }
+
+          tr.addEventListener("click", function () {
+            selectedIndex = Number(this.getAttribute("data-idx"));
+            var modal = document.getElementById("monthModal");
+            if (modal) modal.classList.remove("open");
+            updateUI();
+          });
+          tb.appendChild(tr);
+        }
+      }
+
+      function updateUI() {
+        var now = new Date();
+        var tIdx = todayIdx();
+        var tObj = SCHEDULE[tIdx];
+        var dObj = SCHEDULE[selectedIndex] || SCHEDULE[0];
+
+        document.getElementById("dateText").textContent = dObj.wd + ", " + dObj.d + ". Dez 2026";
+        document.getElementById("hijriBadge").textContent = dObj.h;
+        var calDayNum = document.getElementById("calDayNum");
+        if (calDayNum) calDayNum.textContent = String(dObj.d);
+
+        var entries = [];
+        for (var i = 0; i < PRAYERS.length; i++) {
+          entries.push({ key: PRAYERS[i][0], label: PRAYERS[i][1], time: makeDate(tObj, tObj[PRAYERS[i][0]], 0) });
+        }
+        var activeIdx = -1;
+        for (var j = 0; j < entries.length; j++) {
+          if (now >= entries[j].time) activeIdx = j;
+        }
+        var prevObj = SCHEDULE[tIdx > 0 ? tIdx - 1 : 0];
+        var cur = activeIdx >= 0
+          ? entries[activeIdx]
+          : { key: "i", label: "Ischâ'", time: makeDate(tObj, prevObj.i, -1) };
+        var nxt = activeIdx === -1
+          ? entries[0]
+          : (activeIdx < entries.length - 1
+            ? entries[activeIdx + 1]
+            : { key: "f", label: "Fadjr", time: makeDate(tObj, SCHEDULE[(tIdx + 1) % 31].f, 1) });
+
+        var rem = Math.max(0, nxt.time - now);
+        var elapsed = Math.max(0, now - cur.time);
+        var span = Math.max(1, nxt.time - cur.time);
+        var pct = Math.min(100, Math.max(0, ((now - cur.time) / span) * 100));
+
+        document.getElementById("phaseText").textContent = cur.label.toUpperCase();
+        document.getElementById("nextText").textContent = "Bis " + nxt.label + " (" + formatHM(nxt.time) + ")";
+        document.getElementById("countdownText").textContent = formatHMS(rem);
+        var elEl = document.getElementById("elapsedText");
+        if (elEl) {
+          elEl.textContent = cur.label + " seit " + formatHMS(elapsed);
+        }
+        document.getElementById("startTimeText").textContent = formatHM(cur.time);
+        document.getElementById("endTimeText").textContent = formatHM(nxt.time);
+        activeSpan = { startMs: cur.time.getTime(), endMs: nxt.time.getTime() };
+        renderProgressOnly();
+
+        var clockBox = document.querySelector(".clock-box");
+        if (clockBox) {
+          if (rem > 0 && rem <= 15 * 60 * 1000) clockBox.classList.add("urgent");
+          else clockBox.classList.remove("urgent");
+        }
+
+        renderViews(dObj, cur.key);
+        }
+      var rafId = null;
+      var activeSpan = null;
+
+      var lastRatio = -1;
+      function renderProgressOnly() {
+        if (!activeSpan) return;
+        var now = Date.now();
+        var startMs = activeSpan.startMs;
+        var endMs = activeSpan.endMs;
+        var span = Math.max(1, endMs - startMs);
+        var ratio = Math.min(1, Math.max(0, (now - startMs) / span));
+        if (Math.abs(ratio - lastRatio) < 0.0001) return;
+        lastRatio = ratio;
+
+        var fill = document.getElementById("progressFill");
+        if (fill) fill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+
+        var marker = document.getElementById("progressMarker");
+        if (marker) {
+          marker.style.left = (ratio * 100).toFixed(3) + "%";
+        }
+      }
+
+      function rafLoop() {
+        renderProgressOnly();
+        rafId = requestAnimationFrame(rafLoop);
+      }
+
+      function startTimer() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        updateUI();
+        timerId = setInterval(updateUI, 1000);
+        rafId = requestAnimationFrame(rafLoop);
+      }
+
+      function init() {
+        var btnMonth = document.getElementById("btnMonth");
+        var btnCloseMonth = document.getElementById("btnCloseMonth");
+        var monthModal = document.getElementById("monthModal");
+
+        if (btnMonth) btnMonth.addEventListener("click", function () {
+          renderMonthModal();
+          if (monthModal) {
+            monthModal.classList.add("open");
+            var scroller = document.getElementById("monthTableScroll");
+            var targetRow = scroller ? scroller.querySelector("tr.row-btn.selected") : null;
+            if (scroller) scroller.scrollTop = 0;
+            if (scroller && targetRow && selectedIndex >= 8) {
+              requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                  var scrollerRect = scroller.getBoundingClientRect();
+                  var rowRect = targetRow.getBoundingClientRect();
+                  var offset = (rowRect.top - scrollerRect.top) + scroller.scrollTop - (scroller.clientHeight * 0.35);
+                  if (offset > 24) {
+                    scroller.scrollTo({ top: Math.max(0, offset), behavior: "smooth" });
+                  }
+                });
+              });
+            }
+          }
+        });
+        if (btnCloseMonth) btnCloseMonth.addEventListener("click", function () { if (monthModal) monthModal.classList.remove("open"); });
+        if (monthModal) monthModal.addEventListener("click", function (e) { if (e.target.id === "monthModal") this.classList.remove("open"); });
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden) {
+            if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+          } else {
+            startTimer();
+          }
+        });
+        window.addEventListener("pageshow", startTimer);
+        window.addEventListener("focus", startTimer);
+
+        if (btnMonth) {
+          btnMonth.addEventListener("animationend", function (e) {
+            if (e.animationName === "monthBtnIntroFlash") {
+              btnMonth.classList.add("intro-done");
+            }
+          }, { once: true });
+        }
+        startTimer();
+
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
