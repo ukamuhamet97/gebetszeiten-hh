@@ -214,12 +214,42 @@
     .modal-head { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding: 0 4px; }
     .modal-title { font-weight: 800; font-size: 14px; }
     .modal-sub { font-size: 11px; color: var(--muted); }
-    table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 11.5px; font-variant-numeric: tabular-nums; }
+    table.month-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+    col.col-day { width: 24%; }
+    col.col-t { width: 12.666%; }
     th, td { padding: 7px 1px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.08); white-space: nowrap; overflow: hidden; }
-    .day-cell { text-align: left; padding-left: 10px; font-weight: 800; font-size: 11px; }
-    .table-scroll { flex: 1 1 auto; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.08); }
-    th { background: var(--surface); color: var(--gold); font-size: 10px; font-weight: 800; border-bottom: 1px solid rgba(226, 178, 66, 0.35); }
-    th:first-child { text-align: left; padding-left: 14px; }
+    .day-cell { text-align: left; padding-left: 6px; padding-right: 4px; font-weight: 800; font-size: 10px; line-height: 1.25; overflow: hidden; }
+    .day-inline { display: grid; grid-template-columns: 16px 20px 30px; align-items: center; column-gap: 3px; white-space: nowrap; }
+    .day-num { font-variant-numeric: tabular-nums; text-align: right; }
+    .day-wd { color: var(--muted); font-size: 9.5px; font-weight: 700; text-align: left; }
+    .hijri-paren { color: rgba(235, 155, 85, 0.78); font-size: 9.2px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: left; }
+    .hijri-paren.fallback-h { color: rgba(235, 180, 90, 0.78); }
+    .hijri-month-inline {
+      display: block;
+      margin-top: 3px;
+      color: rgba(235, 155, 85, 0.85);
+      font-size: 8.8px;
+      font-weight: 700;
+      white-space: normal;
+      line-height: 1.15;
+      position: relative;
+      z-index: 1;
+    }
+    .hijri-month-inline.fallback-h { color: rgba(235, 180, 90, 0.82); }
+    tr.row-btn.selected .hijri-paren,
+    tr.row-btn.selected .hijri-month-inline { color: var(--gold); }
+    .table-scroll { flex: 1 1 auto; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.08); -webkit-overflow-scrolling: touch; }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface);
+      color: var(--gold);
+      font-size: 9.8px;
+      font-weight: 800;
+      border-bottom: 1px solid rgba(226, 178, 66, 0.35);
+    }
+    thead th:first-child { text-align: left; padding-left: 6px; }
     tr.row-btn { cursor: pointer; }
     tr.row-btn.selected td { color: var(--gold); font-weight: 800; background: rgba(226, 178, 66, 0.16); }
   </style>
@@ -256,7 +286,7 @@
 
       <div class="fallback-banner" id="fallbackBanner" role="alert">
         <span style="font-size:18px;flex:0 0 auto;">⚠️</span>
-        <span id="fallbackBannerText">Hinweis: Für diesen Tag sind noch keine neuen Gebetszeiten eingetragen. Angezeigt werden die Gebetszeiten vom <strong>31.12.2026</strong>.</span>
+        <span id="fallbackBannerText">Keine neuen Gebetszeiten eingetragen!<br />Es werden die Gebetszeiten vom <strong>31.12.2026</strong> angezeigt.</span>
       </div>
 
       <section class="hero">
@@ -302,13 +332,30 @@
         </div>
         <button class="btn" id="btnCloseMonth" type="button">Schließen</button>
       </div>
-      <table>
-        <thead>
-          <tr><th>Tag</th><th>Fadjr</th><th>Schur.</th><th>Dhuhr</th><th>Asr</th><th>Magh.</th><th>Ischâ'</th></tr>
-        </thead>
-      </table>
       <div class="table-scroll" id="monthTableScroll">
-        <table><tbody id="monthTableBody"></tbody></table>
+        <table class="month-table">
+          <colgroup>
+            <col class="col-day" />
+            <col class="col-t" />
+            <col class="col-t" />
+            <col class="col-t" />
+            <col class="col-t" />
+            <col class="col-t" />
+            <col class="col-t" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Tag (H.)</th>
+              <th>Fadjr</th>
+              <th>Schur.</th>
+              <th>Dhuhr</th>
+              <th>Asr</th>
+              <th>Magh.</th>
+              <th>Ischâ'</th>
+            </tr>
+          </thead>
+          <tbody id="monthTableBody"></tbody>
+        </table>
       </div>
     </div>
   </div>
@@ -316,6 +363,7 @@
   <script>
     (function () {
       // Basis-Daten (aktuell Dezember-Tabelle); bei neuen Vereinskalendern einfach nach YYYY-MM-DD ergänzen
+      // Regel für lange Mondmonatsnamen: Zeilenumbruch/Absatz statt Spalte aufziehen, Monatsname in Tag 1 integrieren, Klammer-Tage & Monat dezent
       var SCHEDULE_BY_KEY = {
         "2026-12-01":{h:"21. Dschumādā th-thāniya",f:"06:09",s:"08:12",dh:"12:14",a:"13:52",m:"16:10",i:"18:05"},
         "2026-12-02":{h:"22. Dschumādā th-thāniya",f:"06:11",s:"08:13",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
@@ -369,6 +417,42 @@
       function getLatestKey() {
         var keys = Object.keys(SCHEDULE_BY_KEY).sort();
         return keys[keys.length - 1];
+      }
+
+      function parseHijriParts(raw, dateObj, isFallback) {
+        if (!isFallback && raw) {
+          var m = raw.match(/^(\d+)\.\s*(.+)$/);
+          if (m) {
+            return { day: m[1], month: m[2].trim(), approx: false };
+          }
+        }
+        try {
+          var fmt = new Intl.DateTimeFormat("de-DE-u-ca-islamic-umalqura", {
+            day: "numeric",
+            month: "long"
+          });
+          var parts = fmt.formatToParts(dateObj);
+          var dayPart = "";
+          var monthPart = "";
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i].type === "day") dayPart = parts[i].value;
+            if (parts[i].type === "month") monthPart = parts[i].value;
+          }
+          if (dayPart && monthPart) {
+            return { day: dayPart, month: monthPart, approx: Boolean(isFallback) };
+          }
+        } catch (e) {}
+        var fallbackMatch = raw && raw.match(/^(\d+)\.\s*(.+)$/);
+        if (fallbackMatch) {
+          return { day: fallbackMatch[1], month: fallbackMatch[2].trim(), approx: Boolean(isFallback) };
+        }
+        return { day: "", month: raw || "", approx: Boolean(isFallback) };
+      }
+
+      function formatHijriApprox(d) {
+        var p = parseHijriParts("", d, true);
+        if (p.day && p.month) return p.day + ". " + p.month + " (ca.)";
+        return "";
       }
 
       function getEntryForDate(d) {
@@ -426,6 +510,7 @@
 
         var hasFallback = false;
         var lastDE = formatKeyDE(getLatestKey());
+        var lastHijriMonth = "";
 
         for (var d = 1; d <= daysInMonth; d++) {
           var curD = new Date(y, m, d);
@@ -436,9 +521,57 @@
           tr.className = d === selectedDate.getDate() ? "row-btn selected" : "row-btn";
           tr.setAttribute("data-day", String(d));
 
+          var hp = parseHijriParts(info.fallback ? "" : r.h, curD, info.fallback);
+          var isNewMonth = Boolean(hp.month && hp.month !== lastHijriMonth);
+          if (isNewMonth) lastHijriMonth = hp.month;
+
           var tdDay = document.createElement("td");
           tdDay.className = "day-cell";
-          tdDay.textContent = WD[curD.getDay()] + " " + d + (info.fallback ? " *" : "");
+
+          var inlineWrap = document.createElement("div");
+          inlineWrap.className = "day-inline";
+
+          var numSpan = document.createElement("span");
+          numSpan.className = "day-num";
+          numSpan.textContent = String(d);
+          inlineWrap.appendChild(numSpan);
+
+          var wdSpan = document.createElement("span");
+          wdSpan.className = "day-wd";
+          wdSpan.textContent = WD[curD.getDay()];
+          inlineWrap.appendChild(wdSpan);
+
+          if (hp.day) {
+            var paren = document.createElement("span");
+            paren.className = info.fallback ? "hijri-paren fallback-h" : "hijri-paren";
+            paren.textContent = "(" + hp.day + ")" + (info.fallback ? "*" : "");
+            inlineWrap.appendChild(paren);
+          } else if (info.fallback) {
+            var star = document.createElement("span");
+            star.className = "hijri-paren fallback-h";
+            star.textContent = "*";
+            inlineWrap.appendChild(star);
+          }
+          tdDay.appendChild(inlineWrap);
+
+          if (isNewMonth) {
+            var mPara = document.createElement("p");
+            mPara.className = info.fallback ? "hijri-month-inline fallback-h" : "hijri-month-inline";
+            mPara.style.margin = "3px 0 0 0";
+            var monthLabel = hp.month;
+            if (monthLabel === "Dschumādā th-thāniya") {
+              monthLabel = "Dschumādā\nth-thāniya";
+            }
+            var lines = monthLabel.split("\n");
+            for (var li = 0; li < lines.length; li++) {
+              if (li > 0) mPara.appendChild(document.createElement("br"));
+              mPara.appendChild(document.createTextNode(lines[li]));
+            }
+            if (info.fallback) {
+              mPara.appendChild(document.createTextNode(" (ca.)"));
+            }
+            tdDay.appendChild(mPara);
+          }
           tr.appendChild(tdDay);
 
           [r.f, r.s, r.dh, r.a, r.m, r.i].forEach(function (val) {
@@ -462,6 +595,29 @@
         }
       }
 
+      function scrollToSelectedDay() {
+        var scroller = document.getElementById("monthTableScroll");
+        var targetRow = scroller ? scroller.querySelector("tr.row-btn.selected") : null;
+        if (!scroller || !targetRow) return;
+
+        function applyScroll() {
+          var offset = targetRow.offsetTop - (scroller.clientHeight * 0.35);
+          var clamped = Math.max(0, offset);
+          scroller.scrollTop = clamped;
+          try {
+            targetRow.scrollIntoView({ block: "center", behavior: "auto" });
+          } catch (e) {}
+        }
+
+        // Sofort nach dem Öffnen sowie kurz nach Layout/WebView-Reflow setzen
+        applyScroll();
+        requestAnimationFrame(function () {
+          applyScroll();
+          setTimeout(applyScroll, 60);
+          setTimeout(applyScroll, 180);
+        });
+      }
+
       function updateUI() {
         var now = new Date();
         var todayInfo = getEntryForDate(now);
@@ -474,8 +630,9 @@
 
         document.getElementById("dateText").textContent =
           WD[selectedDate.getDay()] + ", " + selectedDate.getDate() + ". " + MON_SHORT[selectedDate.getMonth()] + " " + selectedDate.getFullYear();
+        var approxH = formatHijriApprox(selectedDate);
         document.getElementById("hijriBadge").textContent = selInfo.fallback
-          ? "Stand: " + selInfo.sourceDateDE
+          ? (approxH ? approxH + " · Stand " + selInfo.sourceDateDE : "Stand: " + selInfo.sourceDateDE)
           : selData.h;
         document.getElementById("calDayNum").textContent = String(selectedDate.getDate());
 
@@ -484,9 +641,9 @@
         if (banner && bannerText) {
           if (selInfo.fallback) {
             bannerText.innerHTML =
-              "Keine neuen Gebetszeiten eingetragen – angezeigt werden die Gebetszeiten vom <strong>" +
+              "Keine neuen Gebetszeiten eingetragen!<br />Es werden die Gebetszeiten vom <strong>" +
               selInfo.sourceDateDE +
-              "</strong>.";
+              "</strong> angezeigt.";
             banner.classList.add("show");
           } else {
             banner.classList.remove("show");
@@ -556,6 +713,7 @@
         if (btnMonth) btnMonth.addEventListener("click", function () {
           renderMonthModal();
           monthModal.classList.add("open");
+          scrollToSelectedDay();
         });
         if (btnCloseMonth) btnCloseMonth.addEventListener("click", function () { monthModal.classList.remove("open"); });
         if (monthModal) monthModal.addEventListener("click", function (e) { if (e.target.id === "monthModal") this.classList.remove("open"); });
