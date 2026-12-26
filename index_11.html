@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <title>Gebetszeiten Hamburg &amp; Umgebung – Al-'Irschâd</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #14120f;
+      --surface-2: #1c1914;
+      --border: rgba(226, 178, 66, 0.28);
+      --gold: #e2b242;
+      --gold-soft: rgba(226, 178, 66, 0.14);
+      --text: #f7f5f0;
+      --muted: #a9a292;
+      --warn-bg: rgba(245, 158, 11, 0.16);
+      --warn-border: rgba(245, 158, 11, 0.65);
+      --warn-text: #fde68a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      overflow-x: clip;
+      background: radial-gradient(circle at 50% 0%, rgba(226, 178, 66, 0.22), transparent 48%), var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .app {
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: clip;
+    }
+    .panel {
+      width: 100%;
+      max-width: 720px;
+      min-height: calc(100dvh - 24px);
+      background: rgba(20, 18, 15, 0.97);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 12px;
+      overflow-x: clip;
+    }
+    .header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+    .title { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; letter-spacing: 0.05em; }
+    .dot { width: 11px; height: 11px; border-radius: 999px; background: var(--gold); box-shadow: 0 0 14px var(--gold); }
+    .subtitle { margin-top: 6px; font-size: 13px; color: var(--muted); display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+    .badge { padding: 2px 9px; border-radius: 999px; background: var(--gold-soft); border: 1px solid var(--border); color: var(--gold); font-size: 11px; font-weight: 700; }
+    .fallback-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 14px;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.18);
+    }
+    .fallback-banner.show { display: flex; }
+    .fallback-banner strong { color: #ffffff; text-decoration: underline; text-underline-offset: 2px; }
+    .btn { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 9px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    #btnMonth {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 54px;
+      padding: 10px 15px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+      flex: 0 0 auto;
+      animation: monthBtnIntroFlash 1.25s ease-out 1 forwards;
+    }
+    .cal-icon {
+      width: 19px;
+      height: 19px;
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gold);
+    }
+    .cal-icon svg { width: 19px; height: 19px; display: block; overflow: visible; }
+    #btnMonth::after {
+      content: "›";
+      font-size: 24px;
+      line-height: 1;
+      font-weight: 900;
+      color: #38bdf8;
+      margin-left: 1px;
+      display: inline-block;
+      animation: monthArrowPulse 1.3s ease-in-out infinite;
+    }
+    #btnMonth.intro-done { animation: none; }
+    @keyframes monthBtnIntroFlash {
+      0% { transform: scale(1); border-color: var(--border); background: var(--surface-2); box-shadow: 0 0 0 rgba(56, 189, 248, 0); }
+      38% { transform: scale(1.06); border-color: #7dd3fc; background: rgba(14, 165, 233, 0.28); box-shadow: 0 0 24px rgba(56, 189, 248, 0.92); }
+      100% { transform: scale(1); border-color: var(--border); background: var(--surface-2); box-shadow: 0 0 0 rgba(56, 189, 248, 0); }
+    }
+    @keyframes monthArrowPulse {
+      0%, 100% { transform: translateX(0) scale(1); color: #38bdf8; }
+      50% { transform: translateX(4px) scale(1.24); color: #e0f2fe; }
+    }
+    .header-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex: 0 0 auto; }
+    .hero {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      padding: 28px 16px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(226, 178, 66, 0.14), rgba(28, 25, 20, 0.92));
+    }
+    .hero-top { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .phase {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 22px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(143, 103, 20, 0.52) 0%, rgba(226, 178, 66, 0.65) 30%, rgba(255, 157, 46, 0.72) 55%, rgba(255, 227, 153, 0.65) 75%, rgba(143, 103, 20, 0.52) 100%);
+      background-size: 200% 100%;
+      border: 2px solid #ffe399;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      animation: barFlow 9s linear infinite;
+    }
+    .tile.active {
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid #ffe399;
+      background: linear-gradient(90deg, rgba(143, 103, 20, 0.45) 0%, rgba(226, 178, 66, 0.56) 30%, rgba(255, 157, 46, 0.6) 55%, rgba(255, 227, 153, 0.56) 75%, rgba(143, 103, 20, 0.45) 100%);
+      background-size: 200% 100%;
+      animation: barFlow 9s linear infinite;
+      transform: translateY(-2px);
+    }
+    .tile.active .tile-name { color: #ffe399; font-weight: 800; }
+    .tile.active .tile-time { color: #fff3cc; }
+    .next { margin-top: 0; margin-bottom: 4px; font-size: 15px; color: var(--muted); }
+    .clock-box {
+      position: relative;
+      text-align: center;
+      padding: 14px 24px 16px;
+      border-radius: 18px;
+      background: rgba(13, 12, 10, 0.72);
+      border: 1px solid var(--border);
+    }
+    .countdown { font-size: clamp(34px, 9vw, 52px); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .elapsed { font-size: 11.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .progress-labels { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+    .progress-track { position: relative; height: 10px; border-radius: 999px; background: rgba(255,255,255,0.1); }
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(143, 103, 20, 0.65) 0%, rgba(226, 178, 66, 0.85) 30%, rgba(255, 157, 46, 0.92) 55%, rgba(255, 227, 153, 0.88) 75%, rgba(143, 103, 20, 0.65) 100%);
+      background-size: 200% 100%;
+      transform: scaleX(0);
+      transform-origin: left center;
+      animation: barFlow 6s linear infinite;
+    }
+    .progress-marker {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #fff3cc;
+      border: 2px solid var(--gold);
+      transform: translate3d(-50%, -50%, 0);
+      pointer-events: none;
+    }
+    .progress-sub { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; }
+    .elapsed-wrap { display: inline-flex; align-items: center; gap: 6px; }
+    .live-pip { width: 8px; height: 8px; border-radius: 999px; background: #ff9d2e; }
+    .clock-box.urgent .countdown { color: #ffd46b; }
+    @keyframes barFlow {
+      0% { background-position: 200% 0; }
+      100% { background-position: 0% 0; }
+    }
+    .row-6 { display: flex; gap: 4px; width: 100%; }
+    .tile { flex: 1 1 0; background: var(--surface-2); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 10px 2px; text-align: center; overflow: hidden; }
+    .tile-name { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile-time { margin-top: 4px; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .list-stack { display: none; flex-direction: column; gap: 8px; }
+    .footer-note { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; font-size: 11.5px; line-height: 1.5; color: var(--muted); padding: 12px 4px; }
+    .footer-line-2 { margin-top: 10px; }
+    .footer-note strong { color: var(--gold); font-weight: 700; }
+    .modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 6px; background: rgba(0,0,0,0.88); z-index: 100; }
+    .modal.open { display: flex; }
+    .modal-card { width: 100%; max-width: 100%; max-height: 92dvh; overflow: hidden; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 12px 6px 10px; }
+    .modal-head { flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; padding: 0 4px; }
+    .modal-title { font-weight: 800; font-size: 14px; }
+    .modal-sub { font-size: 11px; color: var(--muted); }
+    table.month-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+    col.col-day { width: 24%; }
+    col.col-t { width: 12.666%; }
+    th, td { padding: 7px 1px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.08); white-space: nowrap; overflow: hidden; }
+    .day-cell { text-align: left; padding-left: 6px; padding-right: 4px; font-weight: 800; font-size: 10px; line-height: 1.25; overflow: hidden; }
+    .day-inline { display: grid; grid-template-columns: 16px 20px 30px; align-items: center; column-gap: 3px; white-space: nowrap; }
+    .day-num { font-variant-numeric: tabular-nums; text-align: right; }
+    .day-wd { color: var(--muted); font-size: 9.5px; font-weight: 700; text-align: left; }
+    .hijri-paren { color: rgba(255, 169, 92, 0.78); font-size: 9.2px; font-weight: 700; font-variant-numeric: tabular-nums; text-align: left; }
+    .hijri-paren.fallback-h { color: rgba(251, 191, 36, 0.78); }
+    .hijri-month-inline {
+      display: block;
+      margin-top: 3px;
+      color: rgba(255, 169, 92, 0.88);
+      font-size: 8.8px;
+      font-weight: 700;
+      white-space: normal;
+      line-height: 1.15;
+      position: relative;
+      z-index: 1;
+    }
+    .hijri-month-inline.fallback-h { color: rgba(251, 191, 36, 0.82); }
+    tr.row-btn.selected .hijri-paren,
+    tr.row-btn.selected .hijri-month-inline { color: var(--gold); }
+    .table-scroll { flex: 1 1 auto; overflow-y: auto; border-top: 1px solid rgba(255,255,255,0.08); -webkit-overflow-scrolling: touch; }
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: var(--surface);
+      color: var(--gold);
+      font-size: 9.8px;
+      font-weight: 800;
+      border-bottom: 1px solid rgba(226, 178, 66, 0.35);
+    }
+    thead th:first-child { text-align: left; padding-left: 6px; }
+    tr.row-btn { cursor: pointer; }
+    tr.row-btn.selected td { color: var(--gold); font-weight: 800; background: rgba(226, 178, 66, 0.16); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="panel">
+      <header class="header">
+        <div>
+          <div class="title"><span class="dot"></span>AL-'IRSCHÂD</div>
+          <div class="subtitle">
+            <span id="dateText">Do, 24. Dez 2026</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span class="badge" id="hijriBadge">15. Radschab</span>
+              <span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--muted);">Hamburg &amp; Umgebung</span>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn" id="btnMonth" type="button">
+            <span class="cal-icon" aria-hidden="true">
+              <svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="4.5" width="17" height="15" rx="3" />
+                <line x1="2.5" y1="9.2" x2="19.5" y2="9.2" />
+                <line x1="7" y1="2.2" x2="7" y2="6.2" />
+                <line x1="15" y1="2.2" x2="15" y2="6.2" />
+                <text id="calDayNum" x="11" y="16.8" text-anchor="middle" fill="currentColor" stroke="none" font-size="7.8" font-weight="900">24</text>
+              </svg>
+            </span>
+            <span>Monatsübersicht</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="fallback-banner" id="fallbackBanner" role="alert">
+        <span style="font-size:18px;flex:0 0 auto;">⚠️</span>
+        <span id="fallbackBannerText">Keine neuen Gebetszeiten eingetragen!<br />Es werden die Gebetszeiten vom <strong>31.12.2026</strong> angezeigt.</span>
+      </div>
+
+      <section class="hero">
+        <div class="hero-top">
+          <div class="clock-box">
+            <div class="next" id="nextText">Bis Dhuhr (12:24)</div>
+            <div class="countdown" id="countdownText">00:00:00</div>
+          </div>
+        </div>
+        <div>
+          <div class="progress-labels">
+            <span id="startTimeText">08:34</span>
+            <span class="phase" id="phaseText">SCHURÛQ</span>
+            <span id="endTimeText">12:24</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+            <span class="progress-marker" id="progressMarker" aria-hidden="true"></span>
+          </div>
+          <div class="progress-sub">
+            <span class="elapsed-wrap">
+              <span class="live-pip" aria-hidden="true"></span>
+              <span class="elapsed" id="elapsedText">Schurûq seit 00:00:00</span>
+            </span>
+          </div>
+        </div>
+      </section>
+      <section class="row-6" id="compactGrid"></section>
+      <section class="list-stack" id="listStack"></section>
+      <footer class="footer-note">
+        <div>Möge Allâh euch im Gebet festigen und es von euch annehmen</div>
+        <div class="footer-line-2">Wenn dir diese Ansicht hilft, freue ich mich über ein Du'a.<br />– <strong>Muhammed Uka</strong> 🌹</div>
+      </footer>
+    </main>
+  </div>
+
+  <div class="modal" id="monthModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="monthModalTitle">Monatsübersicht</div>
+          <div class="modal-sub" id="monthModalSub">Al-'Irschâd · Hamburg &amp; Umgebung</div>
+        </div>
+        <button class="btn" id="btnCloseMonth" type="button">Schließen</button>
+      </div>
+      <div class="table-scroll" id="monthTableScroll">
+        <table class="month-table">
+          <colgroup>
+            <col class="col-day" />
+            <col class="col-t" />
+            <col class="col-t" />
+            <col class="col-t" />
+            <col class="col-t" />
+            <col class="col-t" />
+            <col class="col-t" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th>Tag (H.)</th>
+              <th>Fadjr</th>
+              <th>Schur.</th>
+              <th>Dhuhr</th>
+              <th>Asr</th>
+              <th>Magh.</th>
+              <th>Ischâ'</th>
+            </tr>
+          </thead>
+          <tbody id="monthTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Basis-Daten (aktuell Dezember-Tabelle); bei neuen Vereinskalendern einfach nach YYYY-MM-DD ergänzen
+      var SCHEDULE_BY_KEY = {
+        "2026-12-01":{h:"21. Dschumādā th-thāniya",f:"06:09",s:"08:12",dh:"12:14",a:"13:52",m:"16:10",i:"18:05"},
+        "2026-12-02":{h:"22. Dschumādā th-thāniya",f:"06:11",s:"08:13",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
+        "2026-12-03":{h:"23. Dschumādā th-thāniya",f:"06:12",s:"08:15",dh:"12:14",a:"13:51",m:"16:09",i:"18:04"},
+        "2026-12-04":{h:"24. Dschumādā th-thāniya",f:"06:13",s:"08:16",dh:"12:15",a:"13:50",m:"16:08",i:"18:04"},
+        "2026-12-05":{h:"25. Dschumādā th-thāniya",f:"06:14",s:"08:18",dh:"12:15",a:"13:50",m:"16:08",i:"18:03"},
+        "2026-12-06":{h:"26. Dschumādā th-thāniya",f:"06:15",s:"08:19",dh:"12:16",a:"13:50",m:"16:07",i:"18:03"},
+        "2026-12-07":{h:"27. Dschumādā th-thāniya",f:"06:16",s:"08:20",dh:"12:16",a:"13:50",m:"16:07",i:"18:03"},
+        "2026-12-08":{h:"28. Dschumādā th-thāniya",f:"06:17",s:"08:21",dh:"12:16",a:"13:49",m:"16:06",i:"18:03"},
+        "2026-12-09":{h:"29. Dschumādā th-thāniya",f:"06:18",s:"08:23",dh:"12:17",a:"13:49",m:"16:06",i:"18:03"},
+        "2026-12-10":{h:"1. Radschab",f:"06:19",s:"08:24",dh:"12:17",a:"13:49",m:"16:06",i:"18:02"},
+        "2026-12-11":{h:"2. Radschab",f:"06:20",s:"08:25",dh:"12:18",a:"13:49",m:"16:06",i:"18:02"},
+        "2026-12-12":{h:"3. Radschab",f:"06:21",s:"08:26",dh:"12:18",a:"13:49",m:"16:05",i:"18:02"},
+        "2026-12-13":{h:"4. Radschab",f:"06:22",s:"08:27",dh:"12:19",a:"13:49",m:"16:05",i:"18:03"},
+        "2026-12-14":{h:"5. Radschab",f:"06:23",s:"08:28",dh:"12:19",a:"13:49",m:"16:05",i:"18:03"},
+        "2026-12-15":{h:"6. Radschab",f:"06:23",s:"08:29",dh:"12:20",a:"13:50",m:"16:06",i:"18:03"},
+        "2026-12-16":{h:"7. Radschab",f:"06:24",s:"08:30",dh:"12:20",a:"13:50",m:"16:06",i:"18:03"},
+        "2026-12-17":{h:"8. Radschab",f:"06:25",s:"08:30",dh:"12:21",a:"13:50",m:"16:06",i:"18:03"},
+        "2026-12-18":{h:"9. Radschab",f:"06:25",s:"08:31",dh:"12:21",a:"13:50",m:"16:06",i:"18:04"},
+        "2026-12-19":{h:"10. Radschab",f:"06:26",s:"08:32",dh:"12:22",a:"13:51",m:"16:06",i:"18:04"},
+        "2026-12-20":{h:"11. Radschab",f:"06:27",s:"08:32",dh:"12:22",a:"13:51",m:"16:07",i:"18:04"},
+        "2026-12-21":{h:"12. Radschab",f:"06:27",s:"08:33",dh:"12:23",a:"13:52",m:"16:07",i:"18:05"},
+        "2026-12-22":{h:"13. Radschab",f:"06:28",s:"08:33",dh:"12:23",a:"13:52",m:"16:08",i:"18:05"},
+        "2026-12-23":{h:"14. Radschab",f:"06:28",s:"08:34",dh:"12:24",a:"13:53",m:"16:08",i:"18:06"},
+        "2026-12-24":{h:"15. Radschab",f:"06:29",s:"08:34",dh:"12:24",a:"13:53",m:"16:09",i:"18:07"},
+        "2026-12-25":{h:"16. Radschab",f:"06:29",s:"08:35",dh:"12:25",a:"13:54",m:"16:10",i:"18:07"},
+        "2026-12-26":{h:"17. Radschab",f:"06:29",s:"08:35",dh:"12:25",a:"13:55",m:"16:10",i:"18:08"},
+        "2026-12-27":{h:"18. Radschab",f:"06:29",s:"08:35",dh:"12:26",a:"13:55",m:"16:11",i:"18:09"},
+        "2026-12-28":{h:"19. Radschab",f:"06:30",s:"08:35",dh:"12:26",a:"13:56",m:"16:12",i:"18:09"},
+        "2026-12-29":{h:"20. Radschab",f:"06:30",s:"08:35",dh:"12:27",a:"13:57",m:"16:13",i:"18:10"},
+        "2026-12-30":{h:"21. Radschab",f:"06:30",s:"08:35",dh:"12:27",a:"13:58",m:"16:14",i:"18:11"},
+        "2026-12-31":{h:"22. Radschab",f:"06:30",s:"08:35",dh:"12:27",a:"13:59",m:"16:15",i:"18:12"}
+      };
+
+      var PRAYERS = [["f","Fadjr"],["s","Schurûq"],["dh","Dhuhr"],["a","Asr"],["m","Maghrib"],["i","Ischâ'"]];
+      var WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
+      var MON_SHORT = ["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
+      var selectedDate = new Date();
+      var timerId = null;
+      var rafId = null;
+      var activeSpan = null;
+      var lastRatio = -1;
+
+      function pad(n) { return n < 10 ? "0" + n : String(n); }
+      function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      function formatKeyDE(key) {
+        var parts = key.split("-");
+        return parts[2] + "." + parts[1] + "." + parts[0];
+      }
+
+      function getLatestKey() {
+        var keys = Object.keys(SCHEDULE_BY_KEY).sort();
+        return keys[keys.length - 1];
+      }
+
+      function parseHijriParts(raw, dateObj, isFallback) {
+        if (!isFallback && raw) {
+          var m = raw.match(/^(\d+)\.\s*(.+)$/);
+          if (m) {
+            return { day: m[1], month: m[2].trim(), approx: false };
+          }
+        }
+        try {
+          var fmt = new Intl.DateTimeFormat("de-DE-u-ca-islamic-umalqura", {
+            day: "numeric",
+            month: "long"
+          });
+          var parts = fmt.formatToParts(dateObj);
+          var dayPart = "";
+          var monthPart = "";
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i].type === "day") dayPart = parts[i].value;
+            if (parts[i].type === "month") monthPart = parts[i].value;
+          }
+          if (dayPart && monthPart) {
+            return { day: dayPart, month: monthPart, approx: Boolean(isFallback) };
+          }
+        } catch (e) {}
+        var fallbackMatch = raw && raw.match(/^(\d+)\.\s*(.+)$/);
+        if (fallbackMatch) {
+          return { day: fallbackMatch[1], month: fallbackMatch[2].trim(), approx: Boolean(isFallback) };
+        }
+        return { day: "", month: raw || "", approx: Boolean(isFallback) };
+      }
+
+      function formatHijriApprox(d) {
+        var p = parseHijriParts("", d, true);
+        if (p.day && p.month) return p.day + ". " + p.month + " (ca.)";
+        return "";
+      }
+
+      function getEntryForDate(d) {
+        var key = dateKey(d);
+        if (SCHEDULE_BY_KEY[key]) {
+          return { data: SCHEDULE_BY_KEY[key], fallback: false, sourceKey: key, sourceDateDE: formatKeyDE(key) };
+        }
+        // Ausschließlich den letzten eingetragenen Tag verwenden (z. B. 31.12.2026)
+        var lastKey = getLatestKey();
+        return { data: SCHEDULE_BY_KEY[lastKey], fallback: true, sourceKey: lastKey, sourceDateDE: formatKeyDE(lastKey) };
+      }
+
+      function makeDateOn(baseDate, hm, dayOffset) {
+        var p = hm.split(":");
+        return new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + (dayOffset || 0), Number(p[0]), Number(p[1]), 0, 0);
+      }
+
+      function formatHM(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+      function formatHMS(ms) {
+        var s = Math.max(0, Math.floor(ms / 1000));
+        return pad(Math.floor(s / 3600)) + ":" + pad(Math.floor((s % 3600) / 60)) + ":" + pad(s % 60);
+      }
+
+      function renderViews(dayData, activeKey) {
+        var c = document.getElementById("compactGrid");
+        if (!c) return;
+        c.textContent = "";
+        for (var i = 0; i < PRAYERS.length; i++) {
+          var key = PRAYERS[i][0];
+          var label = PRAYERS[i][1];
+          var tile = document.createElement("div");
+          tile.className = key === activeKey ? "tile active" : "tile";
+          var tn = document.createElement("div");
+          tn.className = "tile-name";
+          tn.textContent = label;
+          var tt = document.createElement("div");
+          tt.className = "tile-time";
+          tt.textContent = dayData[key];
+          tile.appendChild(tn);
+          tile.appendChild(tt);
+          c.appendChild(tile);
+        }
+      }
+
+      function renderMonthModal() {
+        var tb = document.getElementById("monthTableBody");
+        if (!tb) return;
+        tb.textContent = "";
+        var y = selectedDate.getFullYear();
+        var m = selectedDate.getMonth();
+        var daysInMonth = new Date(y, m + 1, 0).getDate();
+        var titleEl = document.getElementById("monthModalTitle");
+        var subEl = document.getElementById("monthModalSub");
+        if (titleEl) titleEl.textContent = MON_SHORT[m] + " " + y + " · Monatsübersicht";
+
+        var hasFallback = false;
+        var lastDE = formatKeyDE(getLatestKey());
+        var lastHijriMonth = "";
+
+        for (var d = 1; d <= daysInMonth; d++) {
+          var curD = new Date(y, m, d);
+          var info = getEntryForDate(curD);
+          if (info.fallback) hasFallback = true;
+          var r = info.data;
+          var tr = document.createElement("tr");
+          tr.className = d === selectedDate.getDate() ? "row-btn selected" : "row-btn";
+          tr.setAttribute("data-day", String(d));
+
+          var hp = parseHijriParts(info.fallback ? "" : r.h, curD, info.fallback);
+          var isNewMonth = Boolean(hp.month && hp.month !== lastHijriMonth);
+          if (isNewMonth) lastHijriMonth = hp.month;
+
+          var tdDay = document.createElement("td");
+          tdDay.className = "day-cell";
+
+          var inlineWrap = document.createElement("div");
+          inlineWrap.className = "day-inline";
+
+          var numSpan = document.createElement("span");
+          numSpan.className = "day-num";
+          numSpan.textContent = String(d);
+          inlineWrap.appendChild(numSpan);
+
+          var wdSpan = document.createElement("span");
+          wdSpan.className = "day-wd";
+          wdSpan.textContent = WD[curD.getDay()];
+          inlineWrap.appendChild(wdSpan);
+
+          if (hp.day) {
+            var paren = document.createElement("span");
+            paren.className = info.fallback ? "hijri-paren fallback-h" : "hijri-paren";
+            paren.textContent = "(" + hp.day + ")" + (info.fallback ? "*" : "");
+            inlineWrap.appendChild(paren);
+          } else if (info.fallback) {
+            var star = document.createElement("span");
+            star.className = "hijri-paren fallback-h";
+            star.textContent = "*";
+            inlineWrap.appendChild(star);
+          }
+          tdDay.appendChild(inlineWrap);
+
+          if (isNewMonth) {
+            var mPara = document.createElement("p");
+            mPara.className = info.fallback ? "hijri-month-inline fallback-h" : "hijri-month-inline";
+            mPara.style.margin = "3px 0 0 0";
+            var monthLabel = hp.month;
+            if (monthLabel === "Dschumādā th-thāniya") {
+              monthLabel = "Dschumādā\nth-thāniya";
+            }
+            var lines = monthLabel.split("\n");
+            for (var li = 0; li < lines.length; li++) {
+              if (li > 0) mPara.appendChild(document.createElement("br"));
+              mPara.appendChild(document.createTextNode(lines[li]));
+            }
+            if (info.fallback) {
+              mPara.appendChild(document.createTextNode(" (ca.)"));
+            }
+            tdDay.appendChild(mPara);
+          }
+          tr.appendChild(tdDay);
+
+          [r.f, r.s, r.dh, r.a, r.m, r.i].forEach(function (val) {
+            var td = document.createElement("td");
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+
+          tr.addEventListener("click", function () {
+            selectedDate = new Date(y, m, Number(this.getAttribute("data-day")));
+            document.getElementById("monthModal").classList.remove("open");
+            updateUI();
+          });
+          tb.appendChild(tr);
+        }
+
+        if (subEl) {
+          subEl.textContent = hasFallback
+            ? "* Zeiten vom letzten eingetragenen Tag (" + lastDE + ")"
+            : "Al-'Irschâd · Hamburg & Umgebung";
+        }
+      }
+
+      function scrollToSelectedDay() {
+        var scroller = document.getElementById("monthTableScroll");
+        var targetRow = scroller ? scroller.querySelector("tr.row-btn.selected") : null;
+        if (!scroller || !targetRow) return;
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () {
+            var scrollerRect = scroller.getBoundingClientRect();
+            var rowRect = targetRow.getBoundingClientRect();
+            var offset = (rowRect.top - scrollerRect.top) + scroller.scrollTop - (scroller.clientHeight * 0.35);
+            scroller.scrollTo({ top: Math.max(0, offset), behavior: "smooth" });
+          });
+        });
+      }
+
+      function updateUI() {
+        var now = new Date();
+        var todayInfo = getEntryForDate(now);
+        var todayData = todayInfo.data;
+        var prevDayData = getEntryForDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)).data;
+        var nextDayData = getEntryForDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)).data;
+
+        var selInfo = getEntryForDate(selectedDate);
+        var selData = selInfo.data;
+
+        document.getElementById("dateText").textContent =
+          WD[selectedDate.getDay()] + ", " + selectedDate.getDate() + ". " + MON_SHORT[selectedDate.getMonth()] + " " + selectedDate.getFullYear();
+        var approxH = formatHijriApprox(selectedDate);
+        document.getElementById("hijriBadge").textContent = selInfo.fallback
+          ? (approxH ? approxH + " · Stand " + selInfo.sourceDateDE : "Stand: " + selInfo.sourceDateDE)
+          : selData.h;
+        document.getElementById("calDayNum").textContent = String(selectedDate.getDate());
+
+        var banner = document.getElementById("fallbackBanner");
+        var bannerText = document.getElementById("fallbackBannerText");
+        if (banner && bannerText) {
+          if (selInfo.fallback) {
+            bannerText.innerHTML =
+              "Keine neuen Gebetszeiten eingetragen!<br />Es werden die Gebetszeiten vom <strong>" +
+              selInfo.sourceDateDE +
+              "</strong> angezeigt.";
+            banner.classList.add("show");
+          } else {
+            banner.classList.remove("show");
+          }
+        }
+
+        var entries = PRAYERS.map(function (p) {
+          return { key: p[0], label: p[1], time: makeDateOn(now, todayData[p[0]], 0) };
+        });
+        var activeIdx = -1;
+        for (var j = 0; j < entries.length; j++) {
+          if (now >= entries[j].time) activeIdx = j;
+        }
+        var cur = activeIdx >= 0 ? entries[activeIdx] : { key: "i", label: "Ischâ'", time: makeDateOn(now, prevDayData.i, -1) };
+        var nxt = activeIdx === -1
+          ? entries[0]
+          : (activeIdx < entries.length - 1 ? entries[activeIdx + 1] : { key: "f", label: "Fadjr", time: makeDateOn(now, nextDayData.f, 1) });
+
+        var rem = Math.max(0, nxt.time - now);
+        var elapsed = Math.max(0, now - cur.time);
+
+        document.getElementById("phaseText").textContent = cur.label.toUpperCase();
+        document.getElementById("nextText").textContent = "Bis " + nxt.label + " (" + formatHM(nxt.time) + ")";
+        document.getElementById("countdownText").textContent = formatHMS(rem);
+        document.getElementById("elapsedText").textContent = cur.label + " seit " + formatHMS(elapsed);
+        document.getElementById("startTimeText").textContent = formatHM(cur.time);
+        document.getElementById("endTimeText").textContent = formatHM(nxt.time);
+
+        activeSpan = { startMs: cur.time.getTime(), endMs: nxt.time.getTime() };
+        renderProgressOnly();
+
+        var clockBox = document.querySelector(".clock-box");
+        if (clockBox) clockBox.classList.toggle("urgent", rem > 0 && rem <= 15 * 60 * 1000);
+
+        renderViews(selData, cur.key);
+      }
+
+      function renderProgressOnly() {
+        if (!activeSpan) return;
+        var ratio = Math.min(1, Math.max(0, (Date.now() - activeSpan.startMs) / Math.max(1, activeSpan.endMs - activeSpan.startMs)));
+        if (Math.abs(ratio - lastRatio) < 0.0001) return;
+        lastRatio = ratio;
+        var fill = document.getElementById("progressFill");
+        var marker = document.getElementById("progressMarker");
+        if (fill) fill.style.transform = "scaleX(" + ratio.toFixed(4) + ")";
+        if (marker) marker.style.left = (ratio * 100).toFixed(3) + "%";
+      }
+
+      function rafLoop() {
+        renderProgressOnly();
+        rafId = requestAnimationFrame(rafLoop);
+      }
+
+      function startTimer() {
+        if (timerId !== null) clearInterval(timerId);
+        if (rafId !== null) cancelAnimationFrame(rafId);
+        updateUI();
+        timerId = setInterval(updateUI, 1000);
+        rafId = requestAnimationFrame(rafLoop);
+      }
+
+      function init() {
+        var btnMonth = document.getElementById("btnMonth");
+        var btnCloseMonth = document.getElementById("btnCloseMonth");
+        var monthModal = document.getElementById("monthModal");
+
+        if (btnMonth) btnMonth.addEventListener("click", function () {
+          renderMonthModal();
+          monthModal.classList.add("open");
+          scrollToSelectedDay();
+        });
+        if (btnCloseMonth) btnCloseMonth.addEventListener("click", function () { monthModal.classList.remove("open"); });
+        if (monthModal) monthModal.addEventListener("click", function (e) { if (e.target.id === "monthModal") this.classList.remove("open"); });
+
+        document.addEventListener("visibilitychange", function () {
+          if (document.hidden && rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+          else if (!document.hidden) startTimer();
+        });
+        window.addEventListener("pageshow", startTimer);
+        window.addEventListener("focus", startTimer);
+
+        if (btnMonth) {
+          btnMonth.addEventListener("animationend", function (e) {
+            if (e.animationName === "monthBtnIntroFlash") btnMonth.classList.add("intro-done");
+          }, { once: true });
+        }
+        startTimer();
+      }
+
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+      else init();
+    })();
+  </script>
+</body>
+</html>
